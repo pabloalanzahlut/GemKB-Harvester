@@ -1,0 +1,19 @@
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos est├ín actualizados para la restauraci├│n.
+C:\Users\Alan\source\repos\GemKB Harvester\Views\MainWindow.xaml.cs(18,46): error CS0102: El tipo 'MainWindow' ya contiene una definici├│n para '_viewModel' [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal_55sizkzf_wpftmp.csproj]
+C:\Users\Alan\source\repos\GemKB Harvester\TranscriptionProcessor.cs(45,43): error CS0535: 'TranscriptionProcessor' no implementa el miembro de interfaz 'ITranscriptionProcessor.CleanTranscriptionAsync(string)' [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal_55sizkzf_wpftmp.csproj]
+C:\Users\Alan\source\repos\GemKB Harvester\TranscriptionProcessor.cs(45,43): error CS0535: 'TranscriptionProcessor' no implementa el miembro de interfaz 'ITranscriptionProcessor.BuildKbEntryAsync(string, string, string)' [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal_55sizkzf_wpftmp.csproj]
+C:\Users\Alan\source\repos\GemKB Harvester\Views\YouTubeTranscriptionView.xaml.cs(26,26): error CS0246: El nombre del tipo o del espacio de nombres 'IQueueManagerService' no se encontr├│ (┬┐falta una directiva using o una referencia de ensamblado?) [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal_55sizkzf_wpftmp.csproj]
+C:\Users\Alan\source\repos\GemKB Harvester\Views\YouTubeTranscriptionView.xaml.cs(40,13): error CS0246: El nombre del tipo o del espacio de nombres 'IQueueManagerService' no se encontr├│ (┬┐falta una directiva using o una referencia de ensamblado?) [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal_55sizkzf_wpftmp.csproj]
+
+ERROR al compilar.
+
+C:\Users\Alan\source\repos\GemKB Harvester\Views\MainWindow.xaml.cs(18,46): error CS0102: El tipo 'MainWindow' ya contiene una definici├│n para '_viewModel' [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal_55sizkzf_wpftmp.csproj]
+C:\Users\Alan\source\repos\GemKB Harvester\TranscriptionProcessor.cs(45,43): error CS0535: 'TranscriptionProcessor' no implementa el miembro de interfaz 'ITranscriptionProcessor.CleanTranscriptionAsync(string)' [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal_55sizkzf_wpftmp.csproj]
+C:\Users\Alan\source\repos\GemKB Harvester\TranscriptionProcessor.cs(45,43): error CS0535: 'TranscriptionProcessor' no implementa el miembro de interfaz 'ITranscriptionProcessor.BuildKbEntryAsync(string, string, string)' [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal_55sizkzf_wpftmp.csproj]
+C:\Users\Alan\source\repos\GemKB Harvester\Views\YouTubeTranscriptionView.xaml.cs(26,26): error CS0246: El nombre del tipo o del espacio de nombres 'IQueueManagerService' no se encontr├│ (┬┐falta una directiva using o una referencia de ensamblado?) [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal_55sizkzf_wpftmp.csproj]
+C:\Users\Alan\source\repos\GemKB Harvester\Views\YouTubeTranscriptionView.xaml.cs(40,13): error CS0246: El nombre del tipo o del espacio de nombres 'IQueueManagerService' no se encontr├│ (┬┐falta una directiva using o una referencia de ensamblado?) [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal_55sizkzf_wpftmp.csproj]
+    0 Advertencia(s)
+    5 Errores
+
+Tiempo transcurrido 00:00:02.93

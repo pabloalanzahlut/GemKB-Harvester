@@ -1,0 +1,35 @@
+<UserControl x:Class="FinanzasPersonal.Views.HelpView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="800">
+    <Grid Margin="30">
+        <StackPanel>
+            <TextBlock Text="Ayuda y Soporte" FontSize="24" FontWeight="Bold" Foreground="White" Margin="0,0,0,20"/>
+            
+            <TextBlock Text="Finanzas Personal AI" FontSize="18" Foreground="{StaticResource PrimaryBrush}" Margin="0,0,0,10"/>
+            <TextBlock Text="Sistema de Asesoramiento Financiero Local y Privado" Foreground="#9D9DB5" Margin="0,0,0,20"/>
+
+            <GroupBox Header="🚀 Inicio Rápido" Foreground="White" BorderBrush="#3F3F46" Margin="0,0,0,20">
+                <TextBlock Text="{Binding QuickStartGuide}" Foreground="#D4D4D4" Margin="10" TextWrapping="Wrap"/>
+            </GroupBox>
+
+            <GroupBox Header="📂 Gestión de Archivos" Foreground="White" BorderBrush="#3F3F46" Margin="0,0,0,20">
+                <StackPanel Margin="10">
+                    <TextBlock Text="¿Dónde agrego mi Excel?" FontWeight="Bold" Foreground="White"/>
+                    <TextBlock Text="Opción A: Usa el botón 'Importar Excel' en la pantalla principal." Foreground="#D4D4D4" Margin="0,0,0,5"/>
+                    <TextBlock Text="Opción B: Copia el archivo manualmente a la carpeta 'context' en la raíz de la aplicación." Foreground="#D4D4D4"/>
+                </StackPanel>
+            </GroupBox>
+
+            <GroupBox Header="🆘 Solución de Problemas" Foreground="White" BorderBrush="#3F3F46">
+                <StackPanel Margin="10">
+                    <TextBlock Text="• Si el Asesor no responde: Verifica que Ollama esté corriendo (Settings)." Foreground="#D4D4D4"/>
+                    <TextBlock Text="• Si faltan datos: Ejecuta 'Herramientas > Verificar Salud'." Foreground="#D4D4D4"/>
+                </StackPanel>
+            </GroupBox>
+        </StackPanel>
+    </Grid>
+</UserControl>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <!-- Configuración del Producto -->
+  <Product Id="*" Name="Finanzas Personal AI" Language="1033" Version="2.1.0.0" Manufacturer="Alan Henselane" UpgradeCode="D7306750-C204-42F3-908E-79A7615D5300">
+    <Package InstallerVersion="200" Compressed="yes" InstallScope="perMachine" />
+
+    <MajorUpgrade DowngradeErrorMessage="Una versión más reciente de [ProductName] ya está instalada." />
+    <MediaTemplate EmbedCab="yes" />
+
+    <!-- Icono del Panel de Control -->
+    <Icon Id="icon.ico" SourceFile="$(var.ProjectDir)\app.ico"/>
+    <Property Id="ARPPRODUCTICON" Value="icon.ico" />
+
+    <!-- Estructura de Características -->
+    <Feature Id="ProductFeature" Title="FinanzasPersonalAI" Level="1">
+      <ComponentGroupRef Id="PublishedComponents" />
+      <ComponentRef Id="ApplicationShortcut" />
+    </Feature>
+  </Product>
+
+  <!-- Estructura de Directorios -->
+  <Fragment>
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="ProgramFiles64Folder">
+        <Directory Id="INSTALLFOLDER" Name="Finanzas Personal AI" />
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="ApplicationProgramsFolder" Name="Finanzas Personal AI"/>
+      </Directory>
+    </Directory>
+  </Fragment>
+
+  <!-- Accesos Directos -->
+  <Fragment>
+    <DirectoryRef Id="ApplicationProgramsFolder">
+      <Component Id="ApplicationShortcut" Guid="4BC6C6F2-6712-4232-9012-5316E17C6789">
+        <Shortcut Id="ApplicationStartMenuShortcut"
+                  Name="Finanzas Personal AI"
+                  Description="Asesor Financiero Local y Privado"
+                  Target="[INSTALLFOLDER]FinanzasPersonal.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="icon.ico"/>
+        <RemoveFolder Id="CleanUpShortCut" Directory="ApplicationProgramsFolder" On="uninstall"/>
+        <RegistryValue Root="HKCU" Key="Software\AlanHenselane\FinanzasPersonalAI" Name="installed" Type="integer" Value="1" KeyPath="yes"/>
+      </Component>
+    </DirectoryRef>
+  </Fragment>
+</Wix>

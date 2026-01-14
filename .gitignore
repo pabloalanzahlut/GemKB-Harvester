@@ -1,0 +1,30 @@
+# Build results
+[Bb]in/
+[Oo]bj/
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+*.opensdf
+*.sdf
+
+# Logs
+logs/
+*.log
+
+# Backups and Releases
+backups/
+*.zip
+
+# Local Context/Knowledge (Data files)
+# Descomentar si no quieres versionar la base de conocimiento local
+# knowledge/
+# context/
+
+# OS generated files
+Thumbs.db
+.DS_Store
+
+# User specific settings (Optional, if you want to keep settings private per machine)
+# settings.json

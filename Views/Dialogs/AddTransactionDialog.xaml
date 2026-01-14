@@ -1,0 +1,63 @@
+<Window x:Class="FinanzasPersonal.Views.Dialogs.AddTransactionDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:System="clr-namespace:System;assembly=mscorlib"
+        Title="➕ Nueva Transacción" Height="380" Width="420"
+        Background="#1E1E1E" Foreground="White"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="Nueva Transacción" FontSize="18" FontWeight="Bold" Margin="0,0,0,15"/>
+
+        <!-- Fecha -->
+        <StackPanel Grid.Row="1">
+            <TextBlock Text="Fecha" Foreground="White" Margin="0,0,0,5"/>
+            <DatePicker x:Name="DateInput" SelectedDate="{x:Static System:DateTime.Now}" 
+                        Background="#2D2D30" Foreground="White" BorderBrush="#3E3E42" Height="30"/>
+        </StackPanel>
+
+        <!-- Descripción -->
+        <StackPanel Grid.Row="2" Margin="0,10,0,0">
+            <TextBlock Text="Descripción" Foreground="White" Margin="0,0,0,5"/>
+            <TextBox x:Name="DescriptionTextBox" Background="#2D2D30" Foreground="White" BorderBrush="#3E3E42" Height="30"/>
+        </StackPanel>
+
+        <!-- Categoría -->
+        <StackPanel Grid.Row="3" Margin="0,10,0,0">
+            <TextBlock Text="Categoría" Foreground="White" Margin="0,0,0,5"/>
+            <ComboBox x:Name="CategoryComboBox" Background="#2D2D30" Foreground="White" BorderBrush="#3E3E42" Height="30">
+                <ComboBoxItem Content="Alimentación"/>
+                <ComboBoxItem Content="Transporte"/>
+                <ComboBoxItem Content="Vivienda"/>
+                <ComboBoxItem Content="Ocio"/>
+                <ComboBoxItem Content="Salud"/>
+                <ComboBoxItem Content="Educación"/>
+                <ComboBoxItem Content="Servicios"/>
+                <ComboBoxItem Content="Inversiones"/>
+                <ComboBoxItem Content="Otros"/>
+            </ComboBox>
+        </StackPanel>
+
+        <!-- Monto -->
+        <StackPanel Grid.Row="4" Margin="0,10,0,0">
+            <TextBlock Text="Monto (€)" Foreground="White" Margin="0,0,0,5"/>
+            <TextBox x:Name="AmountTextBox" Background="#2D2D30" Foreground="White" BorderBrush="#3E3E42" Height="30" PreviewTextInput="AmountInput_PreviewTextInput"/>
+        </StackPanel>
+
+        <!-- Botones -->
+        <StackPanel Grid.Row="5" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Cancelar" Width="80" Click="OnCancelClicked" Background="#3E3E42" Foreground="White" Margin="0,0,10,0"/>
+            <Button Content="Guardar" Width="80" Click="OnSaveClicked" Background="#007ACC" Foreground="White"/>
+        </StackPanel>
+    </Grid>
+</Window>

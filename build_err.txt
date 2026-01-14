@@ -1,0 +1,17 @@
+  Determinando los proyectos que se van a restaurar...
+  Todos los proyectos est├ín actualizados para la restauraci├│n.
+C:\Users\Alan\source\repos\GemKB Harvester\Services\FinancialAdvisor.cs(38,59): warning CS8602: Desreferencia de una referencia posiblemente NULL. [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal.csproj]
+C:\Users\Alan\source\repos\GemKB Harvester\Services\FinancialDataService.cs(52,25): error CS1061: "Transaction" no contiene una definici├│n para "Description" ni un m├®todo de extensi├│n accesible "Description" que acepte un primer argumento del tipo "Transaction" (┬┐falta alguna directiva using o una referencia de ensamblado?) [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal.csproj]
+C:\Users\Alan\source\repos\GemKB Harvester\Services\FinancialDataService.cs(52,79): error CS1061: "Transaction" no contiene una definici├│n para "Description" ni un m├®todo de extensi├│n accesible "Description" que acepte un primer argumento del tipo "Transaction" (┬┐falta alguna directiva using o una referencia de ensamblado?) [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal.csproj]
+C:\Users\Alan\source\repos\GemKB Harvester\Services\FinancialDataService.cs(55,55): error CS1061: "Transaction" no contiene una definici├│n para "Description" ni un m├®todo de extensi├│n accesible "Description" que acepte un primer argumento del tipo "Transaction" (┬┐falta alguna directiva using o una referencia de ensamblado?) [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal.csproj]
+
+ERROR al compilar.
+
+C:\Users\Alan\source\repos\GemKB Harvester\Services\FinancialAdvisor.cs(38,59): warning CS8602: Desreferencia de una referencia posiblemente NULL. [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal.csproj]
+C:\Users\Alan\source\repos\GemKB Harvester\Services\FinancialDataService.cs(52,25): error CS1061: "Transaction" no contiene una definici├│n para "Description" ni un m├®todo de extensi├│n accesible "Description" que acepte un primer argumento del tipo "Transaction" (┬┐falta alguna directiva using o una referencia de ensamblado?) [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal.csproj]
+C:\Users\Alan\source\repos\GemKB Harvester\Services\FinancialDataService.cs(52,79): error CS1061: "Transaction" no contiene una definici├│n para "Description" ni un m├®todo de extensi├│n accesible "Description" que acepte un primer argumento del tipo "Transaction" (┬┐falta alguna directiva using o una referencia de ensamblado?) [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal.csproj]
+C:\Users\Alan\source\repos\GemKB Harvester\Services\FinancialDataService.cs(55,55): error CS1061: "Transaction" no contiene una definici├│n para "Description" ni un m├®todo de extensi├│n accesible "Description" que acepte un primer argumento del tipo "Transaction" (┬┐falta alguna directiva using o una referencia de ensamblado?) [C:\Users\Alan\source\repos\GemKB Harvester\FinanzasPersonal.csproj]
+    1 Advertencia(s)
+    3 Errores
+
+Tiempo transcurrido 00:00:01.44

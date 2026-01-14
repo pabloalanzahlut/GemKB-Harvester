@@ -1,0 +1,39 @@
+{
+  "general": {
+    "backupEnabled": true,
+    "autoBackupPath": "D:\\Backups\\GemKBHarvester",
+    "logLevel": "Info",
+    "checksumsFile": "checksums.json"
+  },
+  "themes": {
+    "ingles": {
+      "inputFolder": "D:\\Transcripciones\\Entrada\\Ingles",
+      "outputKbFolder": "D:\\KB\\Ingles",
+      "blacklistWords": ["suscríbete", "like", "comparte"]
+    },
+    "italiano": {
+      "inputFolder": "D:\\Transcripciones\\Entrada\\Italiano",
+      "outputKbFolder": "D:\\KB\\Italiano",
+      "blacklistWords": ["iscriviti", "mi piace", "condividi"]
+    },
+    "finanzas": {
+      "inputFolder": "D:\\Transcripciones\\Entrada\\Finanzas",
+      "outputKbFolder": "D:\\KB\\Finanzas",
+      "blacklistWords": ["patrocinado", "afiliado", "código de descuento"]
+    },
+    "programacion": {
+      "inputFolder": "D:\\Transcripciones\\Entrada\\Programacion",
+      "outputKbFolder": "D:\\KB\\Programacion",
+      "blacklistWords": ["patrocinador", "promo", "link en descripción"]
+    }
+  },
+  "ui": {
+    "darkMode": true,
+    "toastNotifications": true,
+    "soundOnSuccess": false
+  },
+  "database": {
+    "connectionString": "Server=(localdb)\\mssqllocaldb;Database=GemKBHarvester;Trusted_Connection=True;",
+    "encryptionKey": "GEMKB_HARVESTER_SECRET_2026"
+  }
+}

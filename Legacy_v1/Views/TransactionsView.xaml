@@ -1,0 +1,85 @@
+<UserControl x:Class="GemKBHarvester.Views.TransactionsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2013" 
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="800">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="Transaction Log" Style="{StaticResource TitleText}"/>
+            <TextBlock Text="Manage and review your financial movements" Style="{StaticResource SubTitleText}"/>
+        </StackPanel>
+
+        <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" CornerRadius="12" Padding="20">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Toolbar -->
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,15">
+                    <Button Content="+ Add Transaction" Background="{StaticResource PrimaryBrush}" Margin="0,0,10,0"/>
+                    <Button x:Name="BtnImportCsv" Content=" Import CSV" Margin="0,0,10,0" Click="OnImportCsvClicked"/>
+                    <TextBox Width="250" VerticalAlignment="Center" Margin="10,0,0,0" 
+                             Background="{StaticResource BgBrush}" Foreground="White" 
+                             BorderBrush="{StaticResource BorderBrush}" Padding="8,5" 
+                             Tag="Search transactions..."/>
+                </StackPanel>
+
+                <!-- DataGrid -->
+                <DataGrid x:Name="TransactionsGrid" Grid.Row="1" Background="Transparent" BorderThickness="0" 
+                          AutoGenerateColumns="False" CanUserAddRows="False"
+                          RowBackground="Transparent" AlternatingRowBackground="#1FFFFFFF"
+                          Foreground="White" GridLinesVisibility="None"
+                          HeadersVisibility="Column" SelectionMode="Single">
+                    <DataGrid.Resources>
+                        <Style TargetType="DataGridColumnHeader">
+                            <Setter Property="Background" Value="Transparent"/>
+                            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+                            <Setter Property="Padding" Value="10,5"/>
+                            <Setter Property="FontWeight" Value="Bold"/>
+                            <Setter Property="BorderThickness" Value="0"/>
+                        </Style>
+                        <Style TargetType="DataGridRow">
+                            <Setter Property="Height" Value="40"/>
+                            <Style.Triggers>
+                                <Trigger Property="IsSelected" Value="True">
+                                    <Setter Property="Background" Value="#2A2A35"/>
+                                </Trigger>
+                            </Style.Triggers>
+                        </Style>
+                    </DataGrid.Resources>
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Date" Width="120" Binding="{Binding Date}"/>
+                        <DataGridTextColumn Header="Category" Width="150" Binding="{Binding Category}"/>
+                        <DataGridTextColumn Header="Description" Width="*" Binding="{Binding Description}"/>
+                        <DataGridTextColumn Header="Amount" Width="100" Binding="{Binding Amount}">
+                            <DataGridTextColumn.ElementStyle>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="HorizontalAlignment" Value="Right"/>
+                                </Style>
+                            </DataGridTextColumn.ElementStyle>
+                        </DataGridTextColumn>
+                        <DataGridTemplateColumn Header="Actions" Width="100">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <StackPanel Orientation="Horizontal">
+                                        <Button Content="" Background="Transparent" BorderThickness="0" Margin="2"/>
+                                        <Button Content="" Background="Transparent" BorderThickness="0" Margin="2" Foreground="{StaticResource DangerBrush}"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>
