@@ -7,12 +7,12 @@ namespace FinanzasPersonal.Core.Validation
     /// <summary>
     /// Resultado de validación con soporte para múltiples errores
     /// </summary>
-    public class ValidationResult
+    public class SimpleValidationResult
     {
         public bool IsValid { get; private set; }
         public List<string> Errors { get; private set; }
 
-        public ValidationResult()
+        public SimpleValidationResult()
         {
             IsValid = true;
             Errors = new List<string>();
@@ -40,9 +40,9 @@ namespace FinanzasPersonal.Core.Validation
         private const int MAX_NOTE_LENGTH = 500;
         private const int MAX_CATEGORY_LENGTH = 50;
 
-        public static ValidationResult ValidateAmount(decimal amount, bool isIncome)
+        public static SimpleValidationResult ValidateAmount(decimal amount, bool isIncome)
         {
-            var result = new ValidationResult();
+            var result = new SimpleValidationResult();
 
             if (amount < 0)
             {
@@ -73,9 +73,9 @@ namespace FinanzasPersonal.Core.Validation
             return result;
         }
 
-        public static ValidationResult ValidateDescription(string description)
+        public static SimpleValidationResult ValidateDescription(string description)
         {
-            var result = new ValidationResult();
+            var result = new SimpleValidationResult();
 
             if (string.IsNullOrWhiteSpace(description))
             {
@@ -98,9 +98,9 @@ namespace FinanzasPersonal.Core.Validation
             return result;
         }
 
-        public static ValidationResult ValidateCategory(string category)
+        public static SimpleValidationResult ValidateCategory(string category)
         {
-            var result = new ValidationResult();
+            var result = new SimpleValidationResult();
 
             if (string.IsNullOrWhiteSpace(category))
             {
@@ -116,9 +116,9 @@ namespace FinanzasPersonal.Core.Validation
             return result;
         }
 
-        public static ValidationResult ValidateDate(DateTime date)
+        public static SimpleValidationResult ValidateDate(DateTime date)
         {
-            var result = new ValidationResult();
+            var result = new SimpleValidationResult();
 
             if (date > DateTime.Now.AddDays(1))
             {
@@ -142,9 +142,9 @@ namespace FinanzasPersonal.Core.Validation
         private const long MAX_FILE_SIZE = 50 * 1024 * 1024; // 50 MB
         private static readonly string[] ALLOWED_EXTENSIONS = { ".pdf", ".csv", ".txt", ".json", ".xlsx" };
 
-        public static ValidationResult ValidateFile(string filePath)
+        public static SimpleValidationResult ValidateFile(string filePath)
         {
-            var result = new ValidationResult();
+            var result = new SimpleValidationResult();
 
             if (string.IsNullOrWhiteSpace(filePath))
             {
@@ -180,9 +180,9 @@ namespace FinanzasPersonal.Core.Validation
             return result;
         }
 
-        public static ValidationResult ValidateFileName(string fileName)
+        public static SimpleValidationResult ValidateFileName(string fileName)
         {
-            var result = new ValidationResult();
+            var result = new SimpleValidationResult();
 
             if (string.IsNullOrWhiteSpace(fileName))
             {
@@ -200,9 +200,9 @@ namespace FinanzasPersonal.Core.Validation
             return result;
         }
 
-        public static ValidationResult ValidateIntegrity(string filePath)
+        public static SimpleValidationResult ValidateIntegrity(string filePath)
         {
-            var result = new ValidationResult();
+            var result = new SimpleValidationResult();
             try
             {
                 using var stream = System.IO.File.OpenRead(filePath);
@@ -220,9 +220,9 @@ namespace FinanzasPersonal.Core.Validation
     /// </summary>
     public static class ConfigurationValidator
     {
-        public static ValidationResult ValidateEncryptionKey(string key)
+        public static SimpleValidationResult ValidateEncryptionKey(string key)
         {
-            var result = new ValidationResult();
+            var result = new SimpleValidationResult();
 
             if (string.IsNullOrWhiteSpace(key))
             {
@@ -249,9 +249,9 @@ namespace FinanzasPersonal.Core.Validation
             return result;
         }
 
-        public static ValidationResult ValidateConnectionString(string connectionString)
+        public static SimpleValidationResult ValidateConnectionString(string connectionString)
         {
-            var result = new ValidationResult();
+            var result = new SimpleValidationResult();
 
             if (string.IsNullOrWhiteSpace(connectionString))
             {

@@ -1,0 +1,17 @@
+<Window x:Class="FinanzasPersonal.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        Title="Finanzas Personal AI" Height="600" Width="900"
+        WindowStartupLocation="CenterScreen"
+        Background="#1e1e1e"
+        FontFamily="Segoe UI">
+    <Grid Name="MainGrid">
+        <TextBlock Text="GemKB Harvester - Finanzas Personales" 
+                  Foreground="White" 
+                  FontSize="24" 
+                  HorizontalAlignment="Center" 
+                  VerticalAlignment="Center"/>
+    </Grid>
+</Window>

@@ -2,53 +2,171 @@
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:views="clr-namespace:FinanzasPersonal.Views"
+        xmlns:components="clr-namespace:FinanzasPersonal.Views.Components"
         xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+        xmlns:conv="clr-namespace:FinanzasPersonal.Converters"
+        xmlns:wealth="clr-namespace:FinanzasPersonal.Views.WealthOS"
+        xmlns:analytics="clr-namespace:FinanzasPersonal.Views.Analytics"
         Title="Finanzas Personal AI" Height="768" Width="1366"
         WindowStartupLocation="CenterScreen"
         Background="#1a1d2e"
-        FontFamily="Segoe UI">
+        FontFamily="Segoe Fluent Icons, Segoe UI">
 
     <Window.Resources>
+        <!-- Converters -->
+<conv:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+<conv:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+<conv:CountToVisibilityConverter x:Key="CountToVisibilityConverter"/>
+<conv:InverseCountToVisibilityConverter x:Key="InverseCountToVisibilityConverter"/>
+<conv:BooleanToBrushConverter x:Key="BooleanToBrushConverter"/>
+<conv:FileExtensionToIconConverter x:Key="FileExtensionToIconConverter"/>
+        
         <!-- Brushes -->
-        <SolidColorBrush x:Key="PrimaryBrush" Color="#6366f1"/>
-        <SolidColorBrush x:Key="SurfaceBrush" Color="#0f1219"/>
-        <SolidColorBrush x:Key="BorderBrush" Color="#2a2d3e"/>
-        <SolidColorBrush x:Key="TextBrush" Color="White"/>
-        <SolidColorBrush x:Key="TextMutedBrush" Color="#8b8ea8"/>
-        <SolidColorBrush x:Key="HeaderBrush" Color="#1a1d2e"/>
+        <SolidColorBrush x:Key="PrimaryBrush" Color="#6366f1"/> 
+        <SolidColorBrush x:Key="SurfaceBrush" Color="#0f1219"/> 
+        <SolidColorBrush x:Key="BorderBrush" Color="#2a2d3e"/> 
+        <SolidColorBrush x:Key="TextBrush" Color="White"/> 
+        <SolidColorBrush x:Key="TextMutedBrush" Color="#8b8ea8"/> 
+        <SolidColorBrush x:Key="HeaderBrush" Color="#1a1d2e"/> 
+        <SolidColorBrush x:Key="CardBackgroundBrush" Color="#2D2D44"/>
         <SolidColorBrush x:Key="SuccessBrush" Color="#10b981"/>
         <SolidColorBrush x:Key="DangerBrush" Color="#ef4444"/>
+        <SolidColorBrush x:Key="WarningBrush" Color="#f59e0b"/>
+        <SolidColorBrush x:Key="InfoBrush" Color="#3b82f6"/>
 
-        <!-- Navigation Button Style -->
-        <Style x:Key="NavButton" TargetType="RadioButton">
+        <!-- F-01: Compact Navigation Button Style with Fluent Icons -->
+        <Style x:Key="CompactNavButton" TargetType="RadioButton">
             <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#8b8ea8"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="Width" Value="48"/>
+            <Setter Property="Height" Value="44"/>
+            <Setter Property="Margin" Value="4,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="ToolTipService.InitialShowDelay" Value="200"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="ButtonBorder" 
+                                Background="{TemplateBinding Background}" 
+                                CornerRadius="8"
+                                Width="{TemplateBinding Width}"
+                                Height="{TemplateBinding Height}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <EventTrigger RoutedEvent="MouseEnter">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetName="ButtonBorder" 
+                                                         Storyboard.TargetProperty="(Background).(SolidColorBrush.Opacity)" 
+                                                         To="0.1" Duration="0:0:0.2"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.05" Duration="0:0:0.2"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.05" Duration="0:0:0.2"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="MouseLeave">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource HeaderBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+                </Trigger>
+                <Trigger Property="IsChecked" Value="True">
+                    <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- Expanded Navigation Button Style -->
+        <Style x:Key="ExpandedNavButton" TargetType="RadioButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextMutedBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="12,10"/>
             <Setter Property="HorizontalContentAlignment" Value="Left"/>
             <Setter Property="FontSize" Value="14"/>
             <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <Setter Property="RenderTransform">
+                <Setter.Value>
+                    <ScaleTransform ScaleX="1" ScaleY="1"/>
+                </Setter.Value>
+            </Setter>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
                         <Border Background="{TemplateBinding Background}" 
                                 Padding="{TemplateBinding Padding}"
                                 CornerRadius="8"
-                                Margin="10,2">
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                            VerticalAlignment="Center"/>
+                                Margin="6,2">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                            </StackPanel>
                         </Border>
+                        <ControlTemplate.Triggers>
+                            <EventTrigger RoutedEvent="MouseEnter">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1.02" Duration="0:0:0.2"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1.02" Duration="0:0:0.2"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                            <EventTrigger RoutedEvent="MouseLeave">
+                                <BeginStoryboard>
+                                    <Storyboard>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleX)" To="1" Duration="0:0:0.2"/>
+                                        <DoubleAnimation Storyboard.TargetProperty="(UIElement.RenderTransform).(ScaleTransform.ScaleY)" To="1" Duration="0:0:0.2"/>
+                                    </Storyboard>
+                                </BeginStoryboard>
+                            </EventTrigger>
+                        </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
             </Setter>
             <Style.Triggers>
                 <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Background" Value="#1a1d2e"/>
-                    <Setter Property="Foreground" Value="White"/>
+                    <Setter Property="Background" Value="{DynamicResource HeaderBrush}"/>
+                    <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
                 </Trigger>
                 <Trigger Property="IsChecked" Value="True">
-                    <Setter Property="Background" Value="#6366f1"/>
+                    <Setter Property="Background" Value="{DynamicResource PrimaryBrush}"/>
                     <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <!-- View Transition Style -->
+        <Style x:Key="FadeInView" TargetType="Grid">
+            <Style.Triggers>
+                <Trigger Property="Visibility" Value="Visible">
+                    <Trigger.EnterActions>
+                        <BeginStoryboard>
+                            <Storyboard>
+                                <DoubleAnimation Storyboard.TargetProperty="Opacity" From="0.0" To="1.0" Duration="0:0:0.3"/>
+                                <ThicknessAnimation Storyboard.TargetProperty="Margin" From="0,10,0,0" To="0" Duration="0:0:0.3" DecelerationRatio="0.9"/>
+                            </Storyboard>
+                        </BeginStoryboard>
+                    </Trigger.EnterActions>
                 </Trigger>
             </Style.Triggers>
         </Style>
@@ -56,46 +174,163 @@
 
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="200"/>
+            <ColumnDefinition Width="Auto" x:Name="SidebarColumn"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
-        <!-- SIDEBAR -->
-        <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" 
-                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+        <!-- F-01: NavigationView LeftCompact -->
+        <Border Grid.Column="0" Background="{DynamicResource SurfaceBrush}" 
+                BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,1,0"
+                x:Name="NavigationSidebar">
             <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="120"/>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <!-- Logo -->
-                <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Ellipse Width="50" Height="50" Fill="{StaticResource PrimaryBrush}"/>
-                    <TextBlock Text="FINANZAS" FontSize="16" FontWeight="Bold" 
-                              Foreground="White" HorizontalAlignment="Center" Margin="0,10,0,0"/>
-                    <TextBlock Text="PERSONAL AI" FontSize="10" 
-                              Foreground="{StaticResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                <!-- Toggle Button -->
+                <Button Grid.Row="0" x:Name="ToggleNavButton" 
+                        Content="&#xE8A9;" 
+                        FontFamily="Segoe Fluent Icons"
+                        FontSize="16"
+                        Background="Transparent" 
+                        Foreground="{DynamicResource TextMutedBrush}"
+                        BorderThickness="0"
+                        Width="48" Height="48"
+                        HorizontalAlignment="Left"
+                        Margin="4,8"
+                        Click="ToggleNav_Click"
+                        ToolTip="Expandir/Colapsar navegación"/>
+
+                <!-- Logo (Compact Mode) -->
+                <StackPanel x:Name="CompactLogo" Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Visible">
+                    <Ellipse Width="32" Height="32" Fill="{DynamicResource PrimaryBrush}" Margin="0,60,0,0"/>
                 </StackPanel>
 
-                <!-- Navigation -->
-                <StackPanel Grid.Row="1" Margin="0,10">
-                    <RadioButton x:Name="BtnDashboard" Style="{StaticResource NavButton}" 
-                                Content="🏠 Dashboard" IsChecked="True" 
+                <!-- Logo (Expanded Mode) -->
+                <StackPanel x:Name="ExpandedLogo" Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center" Visibility="Collapsed" Margin="0,20,0,0">
+                    <Ellipse Width="40" Height="40" Fill="{DynamicResource PrimaryBrush}"/>
+                    <TextBlock Text="FINANZAS" FontSize="14" FontWeight="Bold" 
+                              Foreground="{DynamicResource TextBrush}" HorizontalAlignment="Center" Margin="0,8,0,0"/>
+                    <TextBlock Text="PERSONAL AI" FontSize="9" 
+                              Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Compact Navigation -->
+                <StackPanel x:Name="CompactNav" Grid.Row="1" Margin="0,20,0,0" Visibility="Visible">
+                    <RadioButton x:Name="BtnDashboardCompact" Style="{StaticResource CompactNavButton}" 
+                                Content="&#xE80F;" FontSize="20" IsChecked="True" 
+                                ToolTip="Dashboard"
                                 Command="{Binding NavigateCommand}" CommandParameter="Dashboard"/>
-                    <RadioButton x:Name="BtnTransactions" Style="{StaticResource NavButton}" 
-                                Content="💳 Transactions" 
+                    <RadioButton x:Name="BtnTransactionsCompact" Style="{StaticResource CompactNavButton}" 
+                                Content="&#xE8D4;" FontSize="20"
+                                ToolTip="Transacciones"
                                 Command="{Binding NavigateCommand}" CommandParameter="Transactions"/>
-                    <RadioButton x:Name="BtnContext" Style="{StaticResource NavButton}" 
-                                Content="📁 Context Manager" 
+                    <RadioButton x:Name="BtnContextCompact" Style="{StaticResource CompactNavButton}" 
+                                Content="&#xE8B7;" FontSize="20"
+                                ToolTip="Gestor de Contexto"
                                 Command="{Binding NavigateCommand}" CommandParameter="Context"/>
-                    <RadioButton x:Name="BtnAdvisor" Style="{StaticResource NavButton}" 
-                                Content="🤖 AI Advisor" 
+                    <RadioButton x:Name="BtnAdvisorCompact" Style="{StaticResource CompactNavButton}" 
+                                Content="&#xE99A;" FontSize="20"
+                                ToolTip="Asesor IA"
                                 Command="{Binding NavigateCommand}" CommandParameter="Advisor"/>
-                    <RadioButton x:Name="BtnYouTube" Style="{StaticResource NavButton}" 
-                                Content="📹 YouTube" 
+                    <RadioButton x:Name="BtnYouTubeCompact" Style="{StaticResource CompactNavButton}" 
+                                Content="&#xE8B1;" FontSize="20"
+                                ToolTip="YouTube"
                                 Command="{Binding NavigateCommand}" CommandParameter="YouTube"/>
+                    <RadioButton x:Name="BtnTaxCompact" Style="{StaticResource CompactNavButton}" 
+                                Content="&#xE8F3;" FontSize="20"
+                                ToolTip="Optimización Fiscal"
+                                Command="{Binding NavigateCommand}" CommandParameter="TaxOptimization"/>
+                    <RadioButton x:Name="BtnStressCompact" Style="{StaticResource CompactNavButton}" 
+                                Content="&#xEA18;" FontSize="20"
+                                ToolTip="Prueba de Estrés"
+                                Command="{Binding NavigateCommand}" CommandParameter="StressTest"/>
+                    <RadioButton x:Name="BtnRiskCompact" Style="{StaticResource CompactNavButton}" 
+                                Content="&#xE7BA;" FontSize="20"
+                                ToolTip="Perfil de Riesgo"
+                                Command="{Binding NavigateCommand}" CommandParameter="RiskAssessment"/>
+                    <RadioButton x:Name="BtnAnalyticsCompact" Style="{StaticResource CompactNavButton}" 
+                                Content="&#xE9A5;" FontSize="20"
+                                ToolTip="Analytics Pro"
+                                Command="{Binding NavigateCommand}" CommandParameter="AdvancedAnalytics"/>
+                </StackPanel>
+
+                <!-- Expanded Navigation -->
+                <StackPanel x:Name="ExpandedNav" Grid.Row="1" Margin="0,20,0,0" Visibility="Collapsed">
+                    <RadioButton x:Name="BtnDashboard" Style="{StaticResource ExpandedNavButton}" 
+                                IsChecked="True" AutomationProperties.Name="Ir al Dashboard"
+                                Command="{Binding NavigateCommand}" CommandParameter="Dashboard">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE80F;" FontFamily="Segoe Fluent Icons" FontSize="18" Margin="0,0,10,0"/>
+                            <TextBlock Text="Dashboard" FontSize="14"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="BtnTransactions" Style="{StaticResource ExpandedNavButton}" 
+                                AutomationProperties.Name="Ver Transacciones"
+                                Command="{Binding NavigateCommand}" CommandParameter="Transactions">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8D4;" FontFamily="Segoe Fluent Icons" FontSize="18" Margin="0,0,10,0"/>
+                            <TextBlock Text="Transacciones" FontSize="14"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="BtnContext" Style="{StaticResource ExpandedNavButton}" 
+                                AutomationProperties.Name="Gestor de Contexto"
+                                Command="{Binding NavigateCommand}" CommandParameter="Context">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8B7;" FontFamily="Segoe Fluent Icons" FontSize="18" Margin="0,0,10,0"/>
+                            <TextBlock Text="Context Manager" FontSize="14"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="BtnAdvisor" Style="{StaticResource ExpandedNavButton}" 
+                                AutomationProperties.Name="Asesor IA"
+                                Command="{Binding NavigateCommand}" CommandParameter="Advisor">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE99A;" FontFamily="Segoe Fluent Icons" FontSize="18" Margin="0,0,10,0"/>
+                            <TextBlock Text="AI Advisor" FontSize="14"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="BtnYouTube" Style="{StaticResource ExpandedNavButton}" 
+                                AutomationProperties.Name="Transcripción YouTube"
+                                Command="{Binding NavigateCommand}" CommandParameter="YouTube">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8B1;" FontFamily="Segoe Fluent Icons" FontSize="18" Margin="0,0,10,0"/>
+                            <TextBlock Text="YouTube" FontSize="14"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="BtnTax" Style="{StaticResource ExpandedNavButton}" 
+                                AutomationProperties.Name="Optimización Fiscal"
+                                Command="{Binding NavigateCommand}" CommandParameter="TaxOptimization">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE8F3;" FontFamily="Segoe Fluent Icons" FontSize="18" Margin="0,0,10,0"/>
+                            <TextBlock Text="Tax Optimization" FontSize="14"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="BtnStress" Style="{StaticResource ExpandedNavButton}" 
+                                AutomationProperties.Name="Prueba de Estrés Financiero"
+                                Command="{Binding NavigateCommand}" CommandParameter="StressTest">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xEA18;" FontFamily="Segoe Fluent Icons" FontSize="18" Margin="0,0,10,0"/>
+                            <TextBlock Text="Stress Test" FontSize="14"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="BtnRisk" Style="{StaticResource ExpandedNavButton}" 
+                                AutomationProperties.Name="Perfil de Riesgo"
+                                Command="{Binding NavigateCommand}" CommandParameter="RiskAssessment">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE7BA;" FontFamily="Segoe Fluent Icons" FontSize="18" Margin="0,0,10,0"/>
+                            <TextBlock Text="Risk &amp; Psych" FontSize="14"/>
+                        </StackPanel>
+                    </RadioButton>
+                    <RadioButton x:Name="BtnAnalytics" Style="{StaticResource ExpandedNavButton}" 
+                                AutomationProperties.Name="Analytics Avanzado"
+                                Command="{Binding NavigateCommand}" CommandParameter="AdvancedAnalytics">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="&#xE9A5;" FontFamily="Segoe Fluent Icons" FontSize="18" Margin="0,0,10,0"/>
+                            <TextBlock Text="Analytics Pro" FontSize="14"/>
+                        </StackPanel>
+                    </RadioButton>
                     
                     <!-- Hidden buttons for compatibility -->
                     <RadioButton x:Name="BtnSources" Visibility="Collapsed"/>
@@ -103,23 +338,56 @@
                     <RadioButton x:Name="BtnSettings" Visibility="Collapsed"/>
                 </StackPanel>
 
-                <!-- Bottom Panel -->
-                <StackPanel Grid.Row="2" Margin="20">
-                    <Button Content="🚨 PANIC BUTTON" 
-                            Background="{StaticResource DangerBrush}" 
-                            Foreground="White" 
-                            FontWeight="Bold" 
-                            Padding="10,8" 
-                            Margin="0,0,0,15"
+                 <!-- Bottom Panel (Compact) -->
+                <StackPanel x:Name="CompactBottom" Grid.Row="2" Margin="10" Visibility="Visible">
+                    <Button Content="&#xE783;"
+                            FontFamily="Segoe Fluent Icons" FontSize="20"
+                            Background="{DynamicResource DangerBrush}"
+                            Foreground="White"
+                            Width="36" Height="36"
                             BorderThickness="0"
-                            Command="{Binding PanicCommand}"/>
-                    
-                    <TextBlock Text="v2.0.0" FontSize="11" Foreground="{StaticResource TextMutedBrush}"/>
+                            Margin="0,0,0,10"
+                            Command="{Binding PanicCommand}"
+                            ToolTip="Botón de Pánico - Backup de Emergencia"/>
+                    <Button Content="&#xE8BA;"
+                            FontFamily="Segoe Fluent Icons" FontSize="20"
+                            Background="Transparent"
+                            Foreground="{DynamicResource TextMutedBrush}"
+                            Width="36" Height="36"
+                            BorderThickness="0"
+                            Margin="0,0,0,10"
+                            Command="{Binding ToggleModuleStatusPanelCommand}"
+                            ToolTip="Estado de Módulos"/>
+                    <Ellipse x:Name="CompactStatusIndicator" Width="8" Height="8"
+                            Fill="{DynamicResource SuccessBrush}" HorizontalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Bottom Panel (Expanded) -->
+                <StackPanel x:Name="ExpandedBottom" Grid.Row="2" Margin="20" Visibility="Collapsed">
+                    <Button Content="🚨 PANIC BUTTON"
+                            Background="{DynamicResource DangerBrush}"
+                            Foreground="White"
+                            FontWeight="Bold"
+                            Padding="10,8"
+                            Margin="0,0,0,10"
+                            BorderThickness="0"
+                            Command="{Binding PanicCommand}" AutomationProperties.Name="Botón de Pánico - Backup de Emergencia"/>
+
+                    <Button Content="🔧 Estado Módulos"
+                            Background="Transparent"
+                            Foreground="{DynamicResource TextMutedBrush}"
+                            BorderThickness="0"
+                            Padding="0,5"
+                            Margin="0,5,0,0"
+                            Command="{Binding ToggleModuleStatusPanelCommand}"
+                            ToolTip="Ver estado de los módulos del sistema"/>
+
+                    <TextBlock Text="v2.1.0" FontSize="11" Foreground="{DynamicResource TextMutedBrush}" Margin="0,10,0,5"/>
                     <StackPanel Orientation="Horizontal" Margin="0,5,0,0">
-                        <Ellipse x:Name="StatusIndicator" Width="8" Height="8" 
-                                Fill="{StaticResource SuccessBrush}"/>
-                        <TextBlock Text="Local Only Secure" FontSize="10" 
-                                  Foreground="{StaticResource SuccessBrush}" Margin="5,0,0,0"/>
+                        <Ellipse x:Name="StatusIndicator" Width="8" Height="8"
+                                Fill="{DynamicResource SuccessBrush}"/>
+                        <TextBlock Text="Local Only Secure" FontSize="10"
+                                  Foreground="{DynamicResource SuccessBrush}" Margin="5,0,0,0"/>
                     </StackPanel>
                 </StackPanel>
             </Grid>
@@ -134,29 +402,105 @@
             </Grid.RowDefinitions>
 
             <!-- HEADER -->
-            <Border Grid.Row="0" Background="{StaticResource HeaderBrush}" 
-                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1">
+            <Border Grid.Row="0" Background="{DynamicResource HeaderBrush}" 
+                    BorderBrush="{DynamicResource BorderBrush}" BorderThickness="0,0,0,1">
                 <Grid Margin="30,0">
-                    <TextBlock x:Name="HeaderTitle" Text="{Binding HeaderTitle}" 
-                              FontSize="24" FontWeight="Bold" 
-                              Foreground="White" VerticalAlignment="Center"/>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="HeaderTitle" Text="{Binding HeaderTitle}"
+                                  FontSize="24" FontWeight="Bold"
+                                  Foreground="{DynamicResource TextBrush}" VerticalAlignment="Center"/>
+                        <Border Background="#E57373" CornerRadius="4" Padding="6,2" Margin="10,0,0,0"
+                                VerticalAlignment="Center" ToolTip="Versión en desarrollo">
+                            <TextBlock Text="BETA" FontSize="10" FontWeight="Bold" Foreground="White"/>
+                        </Border>
+                    </StackPanel>
                     
                     <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Button Content="📄 Plantilla" Command="{Binding DownloadTemplateCommand}" 
-                               Background="Transparent" Foreground="{StaticResource TextMutedBrush}" 
-                               Padding="10,6" Margin="0,0,5,0" BorderThickness="1" BorderBrush="{StaticResource BorderBrush}"/>
-                        <Button Content="📄 PDF" Command="{Binding ExportPdfCommand}" 
-                               Background="#2D2D44" Foreground="White" 
-                               Padding="12,6" Margin="0,0,5,0" BorderThickness="0"/>
-                        <Button Content="📤 Export Excel" Command="{Binding ExportExcelCommand}" 
-                               Background="#2D2D44" Foreground="White" 
-                               Padding="12,6" Margin="0,0,5,0" BorderThickness="0"/>
-                        <Button Content="📥 Import Excel" Click="OnImportExcelClicked" 
-                               Background="#2D2D44" Foreground="White" 
-                               Padding="12,6" Margin="0,0,10,0" BorderThickness="0"/>
-                        <Button Content="🔄" Command="{Binding HealthCheckCommand}" 
-                               Background="Transparent" BorderThickness="0" 
-                               FontSize="18" ToolTip="Health Check"/>
+                        <!-- Mode Indicator -->
+                        <Border Margin="0,0,15,0" 
+                                Background="Transparent" 
+                                CornerRadius="4" 
+                                Cursor="Hand"
+                                ToolTip="Clic para cambiar entre modo DEMO y PROD">
+                            <Border.InputBindings>
+                                <MouseBinding Command="{Binding ToggleModeCommand}" MouseAction="LeftClick"/>
+                            </Border.InputBindings>
+                            <components:ModeIndicator DataContext="{Binding ModeIndicatorVM}"/>
+                        </Border>
+                        
+                        <!-- Primary Actions (Core Workflow) -->
+                        <Button Content="📥 Importar CSV" 
+                                Command="{Binding ImportCsvCommand}" 
+                                Background="{DynamicResource PrimaryBrush}" Foreground="White" 
+                                Padding="12,8" Margin="0,0,5,0" BorderThickness="0" FontWeight="SemiBold"
+                                ToolTip="Importar transacciones desde CSV bancario"/>
+                        <Button Content="➕ Nuevo Gasto" 
+                                Command="{Binding NewTransactionCommand}" 
+                                Background="#10b981" Foreground="White" 
+                                Padding="12,8" Margin="0,0,10,0" BorderThickness="0" FontWeight="SemiBold"
+                                ToolTip="Registrar nueva transacción"/>
+                        
+                        <!-- Divider -->
+                        <Border Width="1" Height="24" Background="{DynamicResource BorderBrush}" Margin="0,0,10,0"/>
+                        
+                        <!-- Secondary Actions (Import/Export) -->
+                        <Button Content="📄 Excel" 
+                                FontFamily="Segoe Fluent Icons"
+                                Command="{Binding ExportExcelCommand}" 
+                                Background="Transparent" Foreground="{DynamicResource TextMutedBrush}" 
+                                Padding="10,6" Margin="0,0,3,0" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"
+                                ToolTip="Exportar a Excel"/>
+                        <Button Content="📊 PDF" 
+                                FontFamily="Segoe Fluent Icons"
+                                Command="{Binding ExportPdfCommand}" 
+                                Background="Transparent" Foreground="{DynamicResource TextMutedBrush}" 
+                                Padding="10,6" Margin="0,0,3,0" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"
+                                ToolTip="Exportar reporte mensual"/>
+                        <Button Content="🏦 Banco" 
+                                FontFamily="Segoe Fluent Icons"
+                                Command="{Binding ImportBankFileCommand}" 
+                                Background="Transparent" Foreground="{DynamicResource TextMutedBrush}" 
+                                Padding="10,6" Margin="0,0,3,0" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"
+                                ToolTip="Importar archivo bancario (OFX/QIF)"/>
+                        <Button Content="📋 Plantilla" 
+                                FontFamily="Segoe Fluent Icons"
+                                Command="{Binding DownloadTemplateCommand}" 
+                                Background="Transparent" Foreground="{DynamicResource TextMutedBrush}" 
+                                Padding="10,6" Margin="0,0,10,0" BorderThickness="1" BorderBrush="{DynamicResource BorderBrush}"
+                                ToolTip="Descargar plantilla"/>
+                        
+                        <!-- Tertiary Actions (Advanced/P2P) -->
+                        <Button Content="📡 Enviar" 
+                                FontFamily="Segoe Fluent Icons"
+                                Command="{Binding StartP2pSendCommand}" 
+                                Background="Transparent" Foreground="#8b8ea8" 
+                                Padding="8,5" Margin="0,0,3,0" BorderThickness="0" FontSize="14"
+                                ToolTip="Enviar datos vía LAN"/>
+                        <Button Content="📨 Recibir" 
+                                FontFamily="Segoe Fluent Icons"
+                                Command="{Binding StartP2pReceiveCommand}" 
+                                Background="Transparent" Foreground="#8b8ea8" 
+                                Padding="8,5" Margin="0,0,3,0" BorderThickness="0" FontSize="14"
+                                ToolTip="Recibir datos vía LAN"/>
+                        <Button Content="👥 Family Office" 
+                                Background="Transparent" Foreground="#8b8ea8" 
+                                Padding="8,5" Margin="0,0,10,0" BorderThickness="0" FontSize="11"
+                                ToolTip="Reporte Family Office"/>
+                        
+                        <!-- Divider -->
+                        <Border Width="1" Height="24" Background="{DynamicResource BorderBrush}" Margin="0,0,10,0"/>
+                        
+                        <!-- Utility Actions -->
+                        <Button Content="🌙" 
+                                FontFamily="Segoe Fluent Icons"
+                                Command="{Binding ToggleThemeCommand}" 
+                                Background="Transparent" BorderThickness="0" 
+                                FontSize="16" ToolTip="Cambiar Tema" Margin="0,0,5,0"/>
+                        <Button Content="💚" 
+                                FontFamily="Segoe Fluent Icons"
+                                Command="{Binding HealthCheckCommand}" 
+                                Background="Transparent" BorderThickness="0" 
+                                FontSize="16" ToolTip="Health Check"/>
                     </StackPanel>
                 </Grid>
             </Border>
@@ -164,101 +508,21 @@
             <!-- CONTENT AREA -->
             <Grid Grid.Row="1" Margin="30">
                 
-                <!-- DASHBOARD VIEW -->
-                <Grid x:Name="DashboardView" Visibility="{Binding DashboardVisibility}" DataContext="{Binding DashboardVM}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="Auto"/>
-                        <RowDefinition Height="350"/>
-                        <RowDefinition Height="*"/>
-                    </Grid.RowDefinitions>
-
-                    <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,20">
-                        <Button Content="➕ Nueva Transacción" Command="{Binding DataContext.NewTransactionCommand, RelativeSource={RelativeSource AncestorType=Window}}" 
-                               Background="{StaticResource PrimaryBrush}" Foreground="White"
-                               Padding="15,8" Margin="0,0,10,0" BorderThickness="0"/>
-                    </StackPanel>
-
-                    <!-- Quick Stats Banner -->
-                    <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="15" Margin="0,0,0,20">
-                        <TextBlock Text="{Binding QuickStatsText}" FontSize="14" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
-                    </Border>
-
-                    <!-- Charts Section -->
-                    <Grid Grid.Row="2" Margin="0,0,0,20">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="2*"/>
-                            <ColumnDefinition Width="1*"/>
-                        </Grid.ColumnDefinitions>
-
-                        <!-- Trends Chart -->
-                        <Border Grid.Column="0" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="15" Margin="0,0,10,0">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
-                                <TextBlock Text="Tendencia Mensual (Ingresos vs Gastos)" FontSize="14" FontWeight="Bold" Foreground="White" Margin="0,0,0,10"/>
-                                <lvc:CartesianChart Grid.Row="1" Series="{Binding IncomeExpenseSeries}" XAxes="{Binding XAxes}" YAxes="{Binding YAxes}" LegendPosition="Top"/>
-                            </Grid>
-                        </Border>
-
-                        <!-- Pie Chart -->
-                        <Border Grid.Column="1" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="15">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="*"/>
-                                </Grid.RowDefinitions>
-                                <TextBlock Text="Gastos por Categoría" FontSize="14" FontWeight="Bold" Foreground="White" Margin="0,0,0,10"/>
-                                <lvc:PieChart Grid.Row="1" Series="{Binding CategoryPieSeries}" LegendPosition="Bottom"/>
-                            </Grid>
-                        </Border>
-                    </Grid>
-
-                    <!-- Recent Transactions -->
-                    <Border Grid.Row="3" Background="{StaticResource SurfaceBrush}" CornerRadius="8" Padding="20">
-                        <StackPanel>
-                            <TextBlock Text="📊 Transacciones Recientes" FontSize="16" FontWeight="Bold" Foreground="White" Margin="0,0,0,15"/>
-                            <DataGrid x:Name="TransactionsGrid" ItemsSource="{Binding RecentTransactions}"
-                                     AutoGenerateColumns="False" 
-                                     Background="White"
-                                     Foreground="Black"
-                                     BorderThickness="0"
-                                     RowBackground="White"
-                                     AlternatingRowBackground="#F0F0F0"
-                                     HeadersVisibility="Column">
-                                <DataGrid.Resources>
-                                    <Style TargetType="DataGridColumnHeader">
-                                        <Setter Property="Background" Value="#E0E0E0"/>
-                                        <Setter Property="Foreground" Value="Black"/>
-                                        <Setter Property="Padding" Value="10,5"/>
-                                        <Setter Property="BorderThickness" Value="0,0,1,1"/>
-                                        <Setter Property="BorderBrush" Value="#CCCCCC"/>
-                                    </Style>
-                                </DataGrid.Resources>
-                                <DataGrid.RowStyle>
-                                    <Style TargetType="DataGridRow">
-                                        <Setter Property="Foreground" Value="Black"/>
-                                        <Setter Property="Background" Value="White"/>
-                                    </Style>
-                                </DataGrid.RowStyle>
-                                <DataGrid.Columns>
-                                    <DataGridTextColumn Header="Fecha" Binding="{Binding Date, StringFormat=dd/MM/yyyy}" Width="*"/>
-                                    <DataGridTextColumn Header="Descripción" Binding="{Binding Description}" Width="2*"/>
-                                    <DataGridTextColumn Header="Monto" Binding="{Binding Amount, StringFormat=C}" Width="*"/>
-                                </DataGrid.Columns>
-                            </DataGrid>
-                        </StackPanel>
-                    </Border>
+                <!-- DASHBOARD VIEW - Using dedicated DashboardView component -->
+                <Grid x:Name="DashboardViewGrid" Visibility="{Binding DashboardVisibility}" Style="{StaticResource FadeInView}">
+                    <views:DashboardView DataContext="{Binding DashboardVM}"/>
                 </Grid>
 
                 <!-- TRANSACTIONS VIEW -->
-                <Grid x:Name="TransactionsView" Visibility="Collapsed">
+                <Grid x:Name="TransactionsView" Visibility="Collapsed" Style="{StaticResource FadeInView}">
                     <DataGrid x:Name="AllTransactionsGrid" 
                              AutoGenerateColumns="False"
                              Background="Transparent"
-                             Foreground="White">
+                             Foreground="{DynamicResource TextBrush}"
+                             EnableRowVirtualization="True"
+                             EnableColumnVirtualization="True"
+                             VirtualizingStackPanel.IsVirtualizing="True"
+                             VirtualizingStackPanel.VirtualizationMode="Recycling">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Fecha" Binding="{Binding Date}" Width="*"/>
                             <DataGridTextColumn Header="Categoría" Binding="{Binding Category}" Width="*"/>
@@ -268,113 +532,44 @@
                     </DataGrid>
                 </Grid>
 
-                <!-- CONTEXT VIEW -->
-                <Grid x:Name="ContextView" Visibility="{Binding ContextVisibility}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="200"/>
-                    </Grid.RowDefinitions>
-
-                    <!-- Drop Zone -->
-                    <Border Grid.Row="0" 
-                            BorderBrush="{StaticResource PrimaryBrush}" 
-                            BorderThickness="2" 
-                            CornerRadius="10"
-                            AllowDrop="True"
-                            Drop="Context_Drop"
-                            DragOver="Context_DragOver">
-                        <Border.Background>
-                            <LinearGradientBrush StartPoint="0,0" EndPoint="1,1" Opacity="0.1">
-                                <GradientStop Color="#6366f1" Offset="0"/>
-                                <GradientStop Color="#8b5cf6" Offset="1"/>
-                            </LinearGradientBrush>
-                        </Border.Background>
-                        
-                        <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                            <TextBlock Text="📁" FontSize="80" HorizontalAlignment="Center"/>
-                            <TextBlock Text="Arrastra archivos aquí" 
-                                      FontSize="24" FontWeight="SemiBold"
-                                      Foreground="White" HorizontalAlignment="Center" Margin="0,20,0,5"/>
-                            <TextBlock Text="(PDF, CSV, TXT, XLSX)" 
-                                      FontSize="14" Foreground="{StaticResource TextMutedBrush}" 
-                                      HorizontalAlignment="Center"/>
-                        </StackPanel>
-                    </Border>
-
-                    <!-- Activity Log -->
-                    <Border Grid.Row="1" Background="{StaticResource SurfaceBrush}" 
-                           CornerRadius="8" Margin="0,10,0,0" Padding="15">
-                        <ScrollViewer>
-                            <StackPanel x:Name="ActivityLog">
-                                <TextBlock Text="📋 Registro de Actividad" 
-                                          FontSize="14" FontWeight="Bold"
-                                          Foreground="White" Margin="0,0,0,10"/>
-                            </StackPanel>
-                        </ScrollViewer>
-                    </Border>
+                <!-- CONTEXT VIEW - MVVM -->
+                <Grid x:Name="ContextView" Visibility="{Binding ContextVisibility}" Style="{StaticResource FadeInView}">
+                    <views:ContextView/>
                 </Grid>
 
-                <!-- AI ADVISOR VIEW -->
-                <Grid x:Name="AdvisorView" Visibility="{Binding AdvisorVisibility}">
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <!-- Chat History -->
-                    <ScrollViewer x:Name="ChatScroll" Grid.Row="0">
-                        <StackPanel x:Name="ChatHistoryPanel" Margin="10"/>
-                    </ScrollViewer>
-
-                    <!-- Input Area -->
-                    <Grid Grid.Row="1" Margin="0,15,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="*"/>
-                            <ColumnDefinition Width="Auto"/>
-                        </Grid.ColumnDefinitions>
-                        
-                        <TextBox x:Name="AdvisorInput" 
-                                Grid.Column="0"
-                                Height="50" 
-                                Background="{StaticResource SurfaceBrush}"
-                                Foreground="White"
-                                BorderBrush="{StaticResource BorderBrush}"
-                                Padding="15"
-                                VerticalContentAlignment="Center"
-                                FontSize="14"/>
-                        
-                        <ComboBox x:Name="DomainSelector" 
-                                 Grid.Column="1" 
-                                 Width="150" 
-                                 Margin="10,0"
-                                 SelectedIndex="0"
-                                 Background="{StaticResource SurfaceBrush}"
-                                 Foreground="White">
-                            <ComboBoxItem Content="💰 Finanzas"/>
-                            <ComboBoxItem Content="📈 Inversiones"/>
-                            <ComboBoxItem Content="💼 Negocios"/>
-                        </ComboBox>
-                        
-                        <Button Grid.Column="1" 
-                               Content="🔍 Analizar" 
-                               Click="Analyze_Click"
-                               Background="{StaticResource PrimaryBrush}"
-                               Foreground="White"
-                               Padding="20,15"
-                               Margin="160,0,0,0"
-                               BorderThickness="0"
-                               FontWeight="Bold"/>
-                    </Grid>
+                <!-- AI ADVISOR VIEW - MVVM -->
+                <Grid x:Name="AdvisorView" Visibility="{Binding AdvisorVisibility}" Style="{StaticResource FadeInView}">
+                    <views:AdvisorView/>
                 </Grid>
 
                 <!-- YOUTUBE VIEW -->
                 <ContentControl x:Name="YouTubeTranscriptionContent" Visibility="Collapsed"/>
-                <Grid x:Name="YouTubeView" Visibility="{Binding YouTubeVisibility}">
+                <Grid x:Name="YouTubeView" Visibility="{Binding YouTubeVisibility}" Style="{StaticResource FadeInView}">
                     <!-- Using the new Queue View for YouTube management -->
                     <views:YouTubeQueueView/>
                 </Grid>
 
-                <!-- Placeholders -->
+                <!-- TAX OPTIMIZATION VIEW -->
+                <Grid x:Name="TaxView" Visibility="{Binding TaxOptimizationVisibility}" Style="{StaticResource FadeInView}">
+                    <wealth:TaxOptimizationView/>
+                </Grid>
+
+                <!-- STRESS TEST VIEW -->
+                <Grid x:Name="StressView" Visibility="{Binding StressTestVisibility}" Style="{StaticResource FadeInView}">
+                    <wealth:StressTestView/>
+                </Grid>
+
+                <!-- RISK ASSESSMENT VIEW -->
+                <Grid x:Name="RiskView" Visibility="{Binding RiskAssessmentVisibility}" Style="{StaticResource FadeInView}">
+                    <wealth:RiskAssessmentView/>
+                </Grid>
+
+                <!-- ADVANCED ANALYTICS VIEW -->
+                <Grid x:Name="AnalyticsView" Visibility="{Binding AdvancedAnalyticsVisibility}" Style="{StaticResource FadeInView}">
+                    <analytics:AdvancedAnalyticsView/>
+                </Grid>
+
+                 <!-- Placeholders -->
                 <ContentControl x:Name="SettingsContent" Visibility="{Binding SettingsVisibility}">
                     <views:SettingsView/>
                 </ContentControl>
@@ -382,23 +577,102 @@
                 <ContentControl x:Name="SourcesContent" Visibility="Collapsed"/>
                 <Grid x:Name="SourcesView" Visibility="{Binding SourcesVisibility}"/>
                 <Grid x:Name="SearchViewGrid" Visibility="{Binding SearchVisibility}"/>
+
+                <!-- Module Status Panel Overlay -->
+                <Grid x:Name="ModuleStatusOverlay"
+                      Visibility="{Binding ModuleStatusPanelVisibility}"
+                      Background="#99000000"
+                      Grid.RowSpan="3"
+                      Panel.ZIndex="150">
+                    <Border Background="#1e2130"
+                            CornerRadius="8"
+                            Width="900" Height="600"
+                            HorizontalAlignment="Center"
+                            VerticalAlignment="Center"
+                            BorderBrush="#2a2d3e"
+                            BorderThickness="1">
+                        <Grid>
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Row="0" Background="#2a2d3e" CornerRadius="8,8,0,0" Padding="15,10">
+                                <Grid>
+                                    <TextBlock Text="🔧 Estado de Módulos" FontSize="18" FontWeight="Bold" Foreground="White" VerticalAlignment="Center"/>
+                                    <Button Content="✕"
+                                            Background="Transparent"
+                                            Foreground="#8b8ea8"
+                                            BorderThickness="0"
+                                            Padding="8,4"
+                                            FontSize="16"
+                                            HorizontalAlignment="Right"
+                                            Cursor="Hand"
+                                            Click="OnCloseModuleStatusPanel_Click"/>
+                                </Grid>
+                            </Border>
+
+                            <components:ModuleStatusPanel x:Name="ModuleStatusPanel"
+                                                     Grid.Row="1"
+                                                     Margin="0"/>
+
+                            <Border Grid.Row="2" Background="#1a1d2e" CornerRadius="0,0,8,8" Padding="15,10">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <TextBlock Text="💡 Los módulos no críticos pueden fallar sin afectar el funcionamiento del sistema." 
+                                              FontSize="11" Foreground="#8b8ea8" 
+                                              VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+                </Grid>
             </Grid>
 
             <!-- STATUS BAR -->
             <StatusBar Grid.Row="2" Background="Transparent" Padding="10,5">
                 <StatusBarItem>
                     <TextBlock x:Name="StatusText" Text="Sistema listo" 
-                              Foreground="{StaticResource TextMutedBrush}"/>
+                              Foreground="{DynamicResource TextMutedBrush}"/>
+                </StatusBarItem>
+                <Separator Width="20" Background="Transparent"/>
+                <StatusBarItem>
+                    <TextBlock x:Name="BackupStatusText" Text="Sin respaldo aún" 
+                              Foreground="{DynamicResource WarningBrush}" FontSize="11"/>
+                </StatusBarItem>
+                <StatusBarItem HorizontalAlignment="Right">
+                    <TextBlock x:Name="ProcessingStatusText" Text="" 
+                              Foreground="{DynamicResource InfoBrush}" FontSize="11"/>
                 </StatusBarItem>
             </StatusBar>
 
-            <!-- Toast Area -->
+            <!-- F-04: Toast Area - Top Right, Stack Limited -->
             <StackPanel x:Name="ToastArea" 
                        VerticalAlignment="Top" 
                        HorizontalAlignment="Right" 
                        Margin="0,20,20,0" 
                        Grid.RowSpan="3" 
-                       Panel.ZIndex="100"/>
+                       Panel.ZIndex="100"
+                       MaxHeight="300">
+                <StackPanel.Resources>
+                    <Style TargetType="components:ToastNotification">
+                        <Setter Property="Margin" Value="0,0,0,8"/>
+                    </Style>
+                </StackPanel.Resources>
+            </StackPanel>
+
+            <!-- Global Loading Overlay -->
+            <Grid x:Name="LoadingOverlay" Grid.RowSpan="3" Background="#AA000000" 
+                  Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}"
+                  Panel.ZIndex="200">
+                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                    <TextBlock Text="⏳ Procesando..." FontSize="18" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                    <TextBlock x:Name="LoadingStatusText" Text="Por favor espere" FontSize="12" 
+                              Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center" Margin="0,5,0,0"/>
+                    <ProgressBar IsIndeterminate="True" Width="200" Height="4" 
+                                Margin="0,15,0,0" Foreground="{DynamicResource PrimaryBrush}" Background="#2a2d3e"/>
+                </StackPanel>
+            </Grid>
         </Grid>
     </Grid>
 </Window>

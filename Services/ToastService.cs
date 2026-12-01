@@ -18,6 +18,7 @@ namespace FinanzasPersonal.Services
         public static void ShowSuccess(string message) => Show(message, "SuccessNotification");
         public static void ShowError(string message) => Show(message, "ErrorNotification");
         public static void ShowInfo(string message) => Show(message, "SuccessNotification"); // Default to success or create info style
+        public static void ShowWarning(string message) => Show(message, "WarningNotification"); // Use warning style
 
         private static void Show(string message, string styleKey)
         {

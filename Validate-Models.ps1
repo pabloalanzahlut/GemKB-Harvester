@@ -17,7 +17,13 @@ $criticalModels = @(
     "FinancialModels.cs",
     "SearchResult.cs",
     "LocalKnowledgeEntry.cs",
-    "AppSettings.cs"
+    "AppSettings.cs",
+    "WealthOSModels.cs",
+    "AssetAllocationModels.cs",
+    "TaxModels.cs",
+    "StressTestModels.cs",
+    "RiskProfileModels.cs",
+    "AnalyticsModels.cs"
 )
 
 $hasErrors = $false
@@ -44,8 +50,8 @@ if (Test-Path $tempLibPath) {
     $tempFiles = Get-ChildItem -Path $tempLibPath -Filter "*.cs" -Recurse
     
     foreach ($file in $tempFiles) {
-        # Ignoramos Class1.cs que suele ser el default
-        if ($file.Name -ne "Class1.cs") {
+        # Ignoramos Class1.cs y archivos generados en obj/bin
+        if ($file.Name -ne "Class1.cs" -and $file.FullName -notmatch "[\\/](obj|bin)[\\/]") {
             Write-Host "⚠️ [WARNING] Archivo encontrado en carpeta temporal ($($file.Directory.Name)): $($file.Name)" -ForegroundColor Yellow
             
             # Verificar si es un duplicado de un modelo real
@@ -60,6 +66,8 @@ if (Test-Path $tempLibPath) {
 Write-Host "-------------------------------------" -ForegroundColor Cyan
 if ($hasErrors) {
     Write-Host "🚫 La validación falló. Por favor corrija los errores arriba." -ForegroundColor Red
+    exit 1
 } else {
     Write-Host "✨ Estructura de modelos válida y limpia." -ForegroundColor Green
+    exit 0
 }

@@ -1,0 +1,128 @@
+<UserControl x:Class="FinanzasPersonal.Views.Components.FinancialGoalWidget"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:FinanzasPersonal.Views.Components"
+             xmlns:conv="clr-namespace:FinanzasPersonal.Converters"
+             mc:Ignorable="d" 
+             d:DesignHeight="200" d:DesignWidth="1000">
+
+    <UserControl.Resources>
+        <conv:PercentToWidthConverter x:Key="PercentToWidthConverter"/>
+        <LinearGradientBrush x:Key="CardGradient" StartPoint="0,0" EndPoint="0,1">
+            <GradientStop Offset="0" Color="#1a1d2e"/>
+            <GradientStop Offset="1" Color="#151922"/>
+        </LinearGradientBrush>
+        <Style x:Key="ProgressBarStyle" TargetType="ProgressBar">
+            <Setter Property="Background" Value="#2D2D44"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Height" Value="8"/>
+        </Style>
+    </UserControl.Resources>
+
+    <Border Background="{StaticResource CardGradient}" CornerRadius="12" Padding="20">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            
+            <!-- Header -->
+            <Grid Grid.Row="0" Margin="0,0,0,15">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <TextBlock Text="🎯" FontSize="16" Margin="0,0,8,0"/>
+                    <TextBlock Text="Objetivos Financieros" FontSize="14" FontWeight="Bold" Foreground="White"/>
+                </StackPanel>
+                <Button Grid.Column="1" Content="+ Nueva Meta" Background="Transparent" 
+                        Foreground="#6366f1" BorderThickness="0" Cursor="Hand" FontSize="12"/>
+            </Grid>
+            
+            <!-- Goals List -->
+            <ItemsControl Grid.Row="1" ItemsSource="{Binding Goals}" HorizontalAlignment="Stretch">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Vertical"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemContainerStyle>
+                    <Style TargetType="ContentPresenter">
+                        <Setter Property="Margin" Value="0,0,0,10"/>
+                    </Style>
+                </ItemsControl.ItemContainerStyle>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Border Background="#2D2D44" CornerRadius="8" Padding="12">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                
+                                <!-- Goal Header -->
+                                <Grid Grid.Row="0" Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding Name}" FontSize="13" FontWeight="SemiBold" 
+                                              Foreground="White"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <TextBlock Text="🏁" FontSize="12" Margin="0,0,4,0"/>
+                                        <TextBlock Text="{Binding DaysRemaining, StringFormat={}{}d días}" 
+                                                  FontSize="11" Foreground="#9D9DB5"/>
+                                    </StackPanel>
+                                </Grid>
+                                
+                                <!-- Progress Bar -->
+                                <Grid Grid.Row="1" Margin="0,0,0,6">
+                                    <Border Background="#1a1d2e" CornerRadius="4" Height="8">
+                                        <Border CornerRadius="4" Width="{Binding ProgressPercentage, Converter={StaticResource PercentToWidthConverter}}"
+                                                Background="{Binding ProgressColor}" HorizontalAlignment="Left">
+                                            <Border.Effect>
+                                                <DropShadowEffect Color="Black" BlurRadius="3" ShadowDepth="1" Opacity="0.4"/>
+                                            </Border.Effect>
+                                        </Border>
+                                    </Border>
+                                </Grid>
+                                
+                                <!-- Goal Footer -->
+                                <Grid Grid.Row="2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBlock Text="{Binding FormattedProgress}" FontSize="11" 
+                                              Foreground="#9D9DB5"/>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Ellipse Width="8" Height="8" Fill="{Binding OnTrackColor}" 
+                                                 VerticalAlignment="Center" Margin="0,0,4,0"/>
+                                        <TextBlock Text="{Binding OnTrackStatus}" FontSize="11" 
+                                                  Foreground="{Binding OnTrackColor}" FontWeight="Medium"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            
+            <!-- No Goals Message -->
+            <Border Grid.Row="1" Background="#2D2D44" CornerRadius="8" Padding="20"
+                    Visibility="{Binding HasGoals, Converter={StaticResource BooleanToVisibilityConverter}, ConverterParameter=Inverted}">
+                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                    <TextBlock Text="🎯" FontSize="32" HorizontalAlignment="Center"/>
+                    <TextBlock Text="Sin objetivos definidos" FontSize="14" Foreground="White" 
+                              HorizontalAlignment="Center" Margin="0,8,0,4"/>
+                    <TextBlock Text="Crea tu primera meta financiera" FontSize="12" Foreground="#9D9DB5"
+                              HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Border>
+</UserControl>

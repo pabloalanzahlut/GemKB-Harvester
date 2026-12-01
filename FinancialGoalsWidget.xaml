@@ -1,0 +1,47 @@
+<UserControl x:Class="FinanzasPersonal.Views.Dashboard.FinancialGoalsWidget"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="120" d:DesignWidth="400">
+    <Border Padding="15" Margin="5" Background="#2C2C3E" CornerRadius="8">
+        <StackPanel>
+            <TextBlock Text="{Binding GoalName}" Foreground="White" FontSize="16" FontWeight="SemiBold"/>
+            <TextBlock Text="{Binding GoalTargetAmount, StringFormat='Meta: {0:C}'}" Foreground="White" Opacity="0.7" Margin="0,0,0,10"/>
+
+            <Grid>
+                <ProgressBar Value="{Binding GoalProgressPercentage}" Maximum="100" Height="10" BorderThickness="0" Background="#4A4A6A">
+                    <ProgressBar.Foreground>
+                        <LinearGradientBrush EndPoint="0.5,1" StartPoint="0.5,0">
+                            <GradientStop Color="#6C63FF" Offset="0"/>
+                            <GradientStop Color="#8A84FF" Offset="1"/>
+                        </LinearGradientBrush>
+                    </ProgressBar.Foreground>
+                </ProgressBar>
+                <TextBlock Text="{Binding GoalProgressPercentage, StringFormat='{}{0:F0}%'}" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="8" FontWeight="Bold"/>
+            </Grid>
+
+            <Grid Margin="0,10,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Grid.Column="0" Text="{Binding GoalCountdown}" Foreground="White" Opacity="0.8" FontStyle="Italic" VerticalAlignment="Center"/>
+                <Border Grid.Column="1" Padding="8,3" CornerRadius="10" HorizontalAlignment="Right">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="Background" Value="#388E3C"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsGoalOnTrack}" Value="False">
+                                    <Setter Property="Background" Value="#D32F2F"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <TextBlock Text="{Binding GoalStatus}" Foreground="White" FontSize="12" FontWeight="SemiBold"/>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </Border>
+</UserControl>

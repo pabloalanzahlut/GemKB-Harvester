@@ -1,0 +1,47 @@
+<UserControl x:Class="FinanzasPersonal.Views.Components.VisualCounter"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d">
+    
+    <Border Background="#0f1219" CornerRadius="8" Padding="15" BorderBrush="#2a2d3e" BorderThickness="1">
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            
+            <!-- Icon -->
+            <TextBlock Grid.Column="0" 
+                      Text="{Binding Icon}" 
+                      FontSize="24" 
+                      VerticalAlignment="Center"
+                      Margin="0,0,12,0"/>
+            
+            <!-- Content -->
+            <StackPanel Grid.Column="1">
+                <TextBlock Text="{Binding Label}" 
+                          FontSize="11" 
+                          Foreground="#8b8ea8" 
+                          TextTrimming="CharacterEllipsis"/>
+                <StackPanel Orientation="Horizontal" Margin="0,2,0,0">
+                    <TextBlock Text="{Binding Value}" 
+                              FontSize="18" 
+                              FontWeight="Bold" 
+                              Foreground="{Binding ValueColor}"/>
+                    <TextBlock Text="{Binding Unit}" 
+                              FontSize="12" 
+                              Foreground="#8b8ea8" 
+                              VerticalAlignment="Bottom"
+                              Margin="3,0,0,2"/>
+                </StackPanel>
+                <TextBlock Text="{Binding Subtext}" 
+                          FontSize="10" 
+                          Foreground="#8b8ea8" 
+                          Margin="0,3,0,0"
+                          Visibility="{Binding SubtextVisibility}"/>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

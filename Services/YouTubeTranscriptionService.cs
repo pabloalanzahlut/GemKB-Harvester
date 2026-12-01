@@ -12,12 +12,30 @@ using FinanzasPersonal.Models;
 
 namespace FinanzasPersonal.Services
 {
+    /// <summary>
+    /// Servicio de transcripción de YouTube que automatiza la obtención y procesamiento
+    /// de transcripciones de videos de YouTube para construir la base de conocimiento.
+    /// </summary>
+    /// <remarks>
+    /// Utiliza YouTubeAutoFetchService para obtener las transcripciones reales y 
+    /// proporciona funcionalidades adicionales de procesamiento y almacenamiento.
+    /// </remarks>
     public class YouTubeTranscriptionService
     {
+        /// <summary>
+        /// Obtiene la carpeta donde se guardan las transcripciones procesadas.
+        /// </summary>
+        public string OutputFolder => _outputFolder;
+
         private readonly HttpClient _httpClient;
         private readonly string _outputFolder;
         private readonly SqliteDataService _dataService;
+        private readonly YouTubeAutoFetchService _autoFetchService;
 
+        /// <summary>
+        /// Inicializa una nueva instancia del servicio de transcripción.
+        /// </summary>
+        /// <param name="dataService">Instancia del servicio de datos SQLite.</param>
         public YouTubeTranscriptionService(SqliteDataService dataService)
         {
             _httpClient = new HttpClient();
@@ -29,6 +47,7 @@ namespace FinanzasPersonal.Services
             );
             _outputFolder = Path.Combine(appData, "transcriptions");
             Directory.CreateDirectory(_outputFolder);
+            _autoFetchService = new YouTubeAutoFetchService();
         }
 
         // =============================================
@@ -40,37 +59,30 @@ namespace FinanzasPersonal.Services
             try
             {
                 // Extract video ID
-                var videoId = ExtractVideoId(videoUrl);
-                if (string.IsNullOrEmpty(videoId))
+                // Use AutoFetchService to get transcript
+                var fetchResult = await _autoFetchService.FetchTranscriptAsync(videoUrl);
+
+                if (fetchResult.Success)
                 {
                     return new TranscriptionResult
                     {
-                        Success = false,
-                        Error = "URL de YouTube inválida"
+                        Success = true,
+                        VideoId = fetchResult.VideoId,
+                        Transcript = fetchResult.Transcript,
+                        Title = fetchResult.Title
                     };
                 }
-
-                // Try to get transcript using youtube-transcript-api
-                var transcript = await GetTranscriptViaApiAsync(videoId);
-                
-                if (string.IsNullOrEmpty(transcript))
+                else
                 {
+                    var errorMsg = fetchResult.Error;
+                    if (fetchResult.RequiresInstallation) errorMsg += "\n\n" + fetchResult.InstallInstructions;
+
                     return new TranscriptionResult
                     {
                         Success = false,
-                        Error = "No se pudo obtener la transcripción. El video podría no tener subtítulos."
+                        Error = errorMsg
                     };
                 }
-
-                var result = new TranscriptionResult
-                {
-                    Success = true,
-                    VideoId = videoId,
-                    Transcript = transcript,
-                    Title = $"Video_{videoId}"
-                };
-
-                return result;
             }
             catch (Exception ex)
             {
@@ -79,63 +91,6 @@ namespace FinanzasPersonal.Services
                     Success = false,
                     Error = $"Error: {ex.Message}"
                 };
-            }
-        }
-
-        public string ExtractVideoId(string url)
-        {
-            // Support multiple YouTube URL formats
-            var patterns = new[]
-            {
-                @"(?:youtube\.com\/watch\?v=|youtu\.be\/)([a-zA-Z0-9_-]{11})",
-                @"youtube\.com\/embed\/([a-zA-Z0-9_-]{11})",
-                @"youtube\.com\/v\/([a-zA-Z0-9_-]{11})"
-            };
-
-            foreach (var pattern in patterns)
-            {
-                var match = Regex.Match(url, pattern);
-                if (match.Success)
-                    return match.Groups[1].Value;
-            }
-
-            return string.Empty;
-        }
-
-        private Task<string> GetTranscriptViaApiAsync(string videoId)
-        {
-            try
-            {
-                // Try YouTube Transcript API endpoint (simplified version)
-                // In production, you'd use yt-dlp or youtube-transcript-api Python package
-                
-                var url = $"https://www.youtube.com/watch?v={videoId}";
-                
-                // In Phase 2, we'll integrate with Python script
-                
-                var instructions = $@"📹 Video: {videoId}
-
-⚠️ INSTRUCCIONES PARA OBTENER TRANSCRIPCIÓN:
-
-1. Abre el video en YouTube: {url}
-2. Haz clic en los 3 puntos (⋮) debajo del video
-3. Selecciona 'Mostrar transcripción'
-4. Copia todo el texto
-5. Pégalo en el campo de texto de esta aplicación
-6. Haz clic en 'Process with SynthLearn'
-
-ALTERNATIVA AUTOMÁTICA (Requiere Python):
-1. Instala: pip install youtube-transcript-api
-2. Ejecuta: youtube-transcript-api {videoId} --format text
-3. Copia el resultado aquí
-
-La integración automática completa se implementará en Fase 2.
-";
-                return Task.FromResult(instructions);
-            }
-            catch
-            {
-                return Task.FromResult(string.Empty);
             }
         }
 

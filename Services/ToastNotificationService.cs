@@ -20,5 +20,10 @@ namespace FinanzasPersonal.Services
         {
             ToastService.ShowInfo(message);
         }
+
+        public void ShowWarning(string message)
+        {
+            ToastService.ShowWarning(message);
+        }
     }
 }

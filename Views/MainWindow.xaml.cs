@@ -12,43 +12,198 @@ using System.Linq;
 using System.Collections.ObjectModel;
 using System.Globalization;
 using Microsoft.Win32;
+using Microsoft.Extensions.Configuration;
 using FinanzasPersonal.Services;
+using FinanzasPersonal.Core.Services;
 using FinanzasPersonal.ViewModels;
 using FinanzasPersonal.Models;
 using FinanzasPersonal.Core.Validation;
+using FinanzasPersonal.Core.ErrorHandling;
 using FinanzasPersonal.Core.Infrastructure;
-using OfficeOpenXml; // Añadido para EPPlus
+using FinanzasPersonal.Core.Interfaces;
+using GemKBHarvester.Core.Prompts;
+using OfficeOpenXml;
+using System.Windows.Navigation;
 
 namespace FinanzasPersonal.Views
 {
     public partial class MainWindow : Window
     {
-        private readonly SqliteDataService _dataService;
         private readonly MainWindowViewModel _viewModel;
+        private readonly FinancialAdvisor _financialAdvisor;
+        private readonly IModuleManager _moduleManager;
+        private bool _isNavExpanded = false;
 
-        public MainWindow()
+        public MainWindow(
+            MainWindowViewModel viewModel,
+            FinancialAdvisor financialAdvisor,
+            IModuleManager moduleManager)
         {
             InitializeComponent();
             
-            _dataService = new SqliteDataService();
-            _viewModel = new MainWindowViewModel();
-            DataContext = _viewModel;
+            _viewModel = viewModel;
+            _financialAdvisor = financialAdvisor;
+            _moduleManager = moduleManager;
             
+            DataContext = _viewModel;
             Loaded += MainWindow_Loaded;
+            Closing += MainWindow_Closing;
+
+            // Subscribe to ViewModel property changes for status updates
+            _viewModel.PropertyChanged += ViewModel_PropertyChanged;
+        }
+
+        private async void MainWindow_Closing(object? sender, System.ComponentModel.CancelEventArgs e)
+        {
+            try
+            {
+                ModuleLogger.Log("MainWindow", "Initiating safe shutdown...", LogLevel.Info);
+
+                // Wait for pending operations
+                await Task.Delay(500);
+
+                // Shutdown all modules
+                await _viewModel.ModuleManager.ShutdownAllAsync();
+
+                ModuleLogger.Log("MainWindow", "All modules shut down successfully", LogLevel.Info);
+            }
+            catch (Exception ex)
+            {
+                ModuleLogger.Log("MainWindow",
+                    $"Error during shutdown: {ex.Message}",
+                    LogLevel.Error,
+                    ex.StackTrace);
+
+                // Don't throw exception - allow application to close
+            }
+        }
+
+        private void ViewModel_PropertyChanged(object? sender, System.ComponentModel.PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName == nameof(MainWindowViewModel.LastBackupTime))
+            {
+                Dispatcher.Invoke(() => {
+                    BackupStatusText.Text = _viewModel.GetBackupStatusText();
+                });
+            }
+            else if (e.PropertyName == nameof(MainWindowViewModel.ProcessingStatus))
+            {
+                Dispatcher.Invoke(() => {
+                    ProcessingStatusText.Text = _viewModel.ProcessingStatus;
+                    LoadingStatusText.Text = string.IsNullOrEmpty(_viewModel.ProcessingStatus)
+                        ? "Por favor espere"
+                        : _viewModel.ProcessingStatus;
+                });
+            }
+            else if (e.PropertyName == nameof(MainWindowViewModel.IsBusy))
+            {
+                Dispatcher.Invoke(() => {
+                    if (!_viewModel.IsBusy)
+                    {
+                        ProcessingStatusText.Text = "";
+                    }
+                });
+            }
+            else if (e.PropertyName == nameof(MainWindowViewModel.ModuleStatusPanelVisibility))
+            {
+                Dispatcher.Invoke(() => {
+                    if (_viewModel.ModuleStatusPanelVisibility == System.Windows.Visibility.Visible)
+                    {
+                        _viewModel.SetModuleStatusPanelReference(ModuleStatusPanel);
+                        Task.Run(async () => await ModuleStatusPanel.RefreshModulesAsync());
+                    }
+                });
+            }
+        }
+
+        private void OnCloseModuleStatusPanel_Click(object sender, RoutedEventArgs e)
+        {
+            _viewModel.ToggleModuleStatusPanelCommand.Execute(null);
         }
 
         private async void MainWindow_Loaded(object sender, RoutedEventArgs e)
         {
             try
             {
-                AddLogEntry("INFO", "Sistema iniciado correctamente");
+                // F-04: Initialize Toast Manager
+                ToastManager.Initialize(ToastArea);
+                
+                // AI Advisor functionality moved to MVVM-based AdvisorView
                 await CheckOllamaStatusAsync();
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error crítico durante el inicio: {ex.Message}\n\n{ex.StackTrace}", "Error de Arranque", MessageBoxButton.OK, MessageBoxImage.Error);
+                ErrorHandler.ShowError(ex, "Error de Arranque");
                 Application.Current.Shutdown();
             }
+        }
+
+        // F-01: Navigation Toggle
+        private void ToggleNav_Click(object sender, RoutedEventArgs e)
+        {
+            _isNavExpanded = !_isNavExpanded;
+            
+            if (_isNavExpanded)
+            {
+                // Expand
+                SidebarColumn.Width = new GridLength(200);
+                CompactLogo.Visibility = Visibility.Collapsed;
+                ExpandedLogo.Visibility = Visibility.Visible;
+                CompactNav.Visibility = Visibility.Collapsed;
+                ExpandedNav.Visibility = Visibility.Visible;
+                CompactBottom.Visibility = Visibility.Collapsed;
+                ExpandedBottom.Visibility = Visibility.Visible;
+                ToggleNavButton.Content = "\xE8A8"; // Collapse icon
+                
+                // Sync selection states
+                SyncNavSelection(BtnDashboardCompact, BtnDashboard);
+                SyncNavSelection(BtnTransactionsCompact, BtnTransactions);
+                SyncNavSelection(BtnContextCompact, BtnContext);
+                SyncNavSelection(BtnAdvisorCompact, BtnAdvisor);
+                SyncNavSelection(BtnYouTubeCompact, BtnYouTube);
+                SyncNavSelection(BtnTaxCompact, BtnTax);
+                SyncNavSelection(BtnStressCompact, BtnStress);
+                SyncNavSelection(BtnRiskCompact, BtnRisk);
+                SyncNavSelection(BtnAnalyticsCompact, BtnAnalytics);
+            }
+            else
+            {
+                // Collapse
+                SidebarColumn.Width = new GridLength(60);
+                CompactLogo.Visibility = Visibility.Visible;
+                ExpandedLogo.Visibility = Visibility.Collapsed;
+                CompactNav.Visibility = Visibility.Visible;
+                ExpandedNav.Visibility = Visibility.Collapsed;
+                CompactBottom.Visibility = Visibility.Visible;
+                ExpandedBottom.Visibility = Visibility.Collapsed;
+                ToggleNavButton.Content = "\xE8A9"; // Expand icon
+                
+                // Sync selection states
+                SyncNavSelection(BtnDashboard, BtnDashboardCompact);
+                SyncNavSelection(BtnTransactions, BtnTransactionsCompact);
+                SyncNavSelection(BtnContext, BtnContextCompact);
+                SyncNavSelection(BtnAdvisor, BtnAdvisorCompact);
+                SyncNavSelection(BtnYouTube, BtnYouTubeCompact);
+                SyncNavSelection(BtnTax, BtnTaxCompact);
+                SyncNavSelection(BtnStress, BtnStressCompact);
+                SyncNavSelection(BtnRisk, BtnRiskCompact);
+                SyncNavSelection(BtnAnalytics, BtnAnalyticsCompact);
+            }
+            
+            // Animate the transition
+            var widthAnimation = new GridLengthAnimation
+            {
+                From = _isNavExpanded ? new GridLength(60) : new GridLength(200),
+                To = _isNavExpanded ? new GridLength(200) : new GridLength(60),
+                Duration = new Duration(TimeSpan.FromMilliseconds(250)),
+                EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseInOut }
+            };
+            SidebarColumn.BeginAnimation(GridLengthAnimation.WidthProperty, widthAnimation);
+        }
+        
+        private void SyncNavSelection(RadioButton source, RadioButton target)
+        {
+            target.IsChecked = source.IsChecked;
         }
 
         // ============================================
@@ -69,7 +224,7 @@ namespace FinanzasPersonal.Views
                     
                     if (!string.IsNullOrEmpty(ollamaPath) && File.Exists(ollamaPath))
                     {
-                        AddLogEntry("INFO", "Iniciando servicio Ollama...");
+                        // AI Advisor functionality moved to MVVM-based AdvisorView
                         bool isApp = ollamaPath.EndsWith("ollama app.exe", StringComparison.OrdinalIgnoreCase);
                         var arguments = ollamaPath.EndsWith("ollama.exe", StringComparison.OrdinalIgnoreCase) ? "serve" : string.Empty;
                         
@@ -88,14 +243,14 @@ namespace FinanzasPersonal.Views
 
             if (isRunning)
             {
-                AddLogEntry("SUCCESS", "Ollama detectado y funcionando");
+                // AI Advisor functionality moved to MVVM-based AdvisorView
                 StatusIndicator.Fill = new SolidColorBrush(Colors.Green);
                 StatusText.Text = "Sistema listo | Ollama: Online";
             }
             else
             {
                 // Intento de auto-inicio ya realizado por el servicio, si falla es definitivo por ahora
-                AddLogEntry("WARNING", "Ollama no responde. Iniciando en modo Fallback.");
+                // AI Advisor functionality moved to MVVM-based AdvisorView
                 StatusIndicator.Fill = new SolidColorBrush(Colors.Yellow);
                 StatusText.Text = "Sistema listo | Modo: Base de Conocimiento (Offline)";
                 
@@ -143,7 +298,7 @@ namespace FinanzasPersonal.Views
 
                 using var client = new HttpClient { Timeout = TimeSpan.FromMinutes(2) };
                 
-                AddLogEntry("INFO", "Consultando a Ollama (phi3)...");
+                // AI Advisor functionality moved to MVVM-based AdvisorView
                 
                 var response = await client.PostAsync("http://localhost:11434/api/generate", content);
                 var result = await response.Content.ReadAsStringAsync();
@@ -151,12 +306,12 @@ namespace FinanzasPersonal.Views
                 var doc = JsonDocument.Parse(result);
                 var responseText = doc.RootElement.GetProperty("response").GetString() ?? "Sin respuesta.";
                 
-                AddLogEntry("SUCCESS", "Respuesta recibida de Ollama");
+                // AI Advisor functionality moved to MVVM-based AdvisorView
                 return responseText;
             }
             catch (Exception ex)
             {
-                AddLogEntry("ERROR", $"Error al consultar Ollama: {ex.Message}");
+                // AI Advisor functionality moved to MVVM-based AdvisorView
                 return $"❌ Error: {ex.Message}";
             }
         }
@@ -191,14 +346,7 @@ namespace FinanzasPersonal.Views
                         var validation = FileValidator.ValidateFile(file);
                         if (!validation.IsValid)
                         {
-                            AddLogEntry("WARNING", $"{Path.GetFileName(file)}: {validation.GetErrorMessage().Replace("\n", " ")}");
-                            continue;
-                        }
-
-                        var integrity = FileValidator.ValidateIntegrity(file);
-                        if (!integrity.IsValid)
-                        {
-                            AddLogEntry("ERROR", $"{Path.GetFileName(file)}: {integrity.GetErrorMessage()}");
+                            // AI Advisor functionality moved to MVVM-based AdvisorView
                             continue;
                         }
 
@@ -216,11 +364,11 @@ namespace FinanzasPersonal.Views
 
                         await _dataService.AddContextFileAsync(contextFile);
                         successCount++;
-                        AddLogEntry("INFO", $"✓ {Path.GetFileName(file)} guardado");
+                        // AI Advisor functionality moved to MVVM-based AdvisorView
                     }
                     catch (Exception ex)
                     {
-                        AddLogEntry("ERROR", $"Error en {Path.GetFileName(file)}: {ex.Message}");
+                        ErrorHandler.HandleFileProcessingError(ex, Path.GetFileName(file));
                     }
                 }
 
@@ -233,94 +381,18 @@ namespace FinanzasPersonal.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Error procesando archivos: {ex.Message}", "Error", 
-                    MessageBoxButton.OK, MessageBoxImage.Error);
+                ErrorHandler.ShowError(ex, "Error Procesando Archivos");
             }
         }
 
         // ============================================
-        // AI ADVISOR
+        // AI ADVISOR - MOVED TO MVVM (AdvisorView)
         // ============================================
-        
-        private async void Analyze_Click(object sender, RoutedEventArgs e)
-        {
-            try
-            {
-                string prompt = AdvisorInput.Text;
-
-                if (string.IsNullOrWhiteSpace(prompt))
-                {
-                    MessageBox.Show("Por favor ingrese una pregunta.", "Validación",
-                        MessageBoxButton.OK, MessageBoxImage.Warning);
-                    return;
-                }
-
-                AddChatBubble(prompt, true);
-                AdvisorInput.Text = "";
-
-                var domainItem = DomainSelector.SelectedItem as ComboBoxItem;
-                string domain = domainItem?.Content.ToString()?.Split(' ').LastOrDefault() ?? "Finanzas";
-
-                // Search in Knowledge Base
-                var kbResults = await _dataService.SearchKnowledgeAsync(prompt, domain);
-                var context = string.Join("\n\n", kbResults.Select(r => r.Content));
-
-                var masterPrompt = $@"
-    # Asesor Financiero Personal FIRE
-
-    ## Contexto de Knowledge Base:
-    {context}
-
-    ## Pregunta del usuario ({domain}):
-    {prompt}
-
-    ## Instrucciones:
-    1. Responde basándote SOLO en el contexto proporcionado
-    2. Si no tienes información suficiente, dilo claramente
-    3. Sé específico y práctico
-    4. Responde en español
-
-    Responde ahora:
-    ";
-
-                var responseBubble = AddChatBubble("🔄 Analizando...", false);
-
-                var response = await OllamaService.GenerateAsync(masterPrompt, "phi3");
-                responseBubble.Text = response;
-
-                ChatScroll.ScrollToEnd();
-            }
-            catch (Exception ex)
-            {
-                MessageBox.Show($"Error inesperado en el Asesor IA: {ex.Message}\n\n{ex.StackTrace}", "Error Crítico", MessageBoxButton.OK, MessageBoxImage.Error);
-            }
-        }
-
-        private TextBlock AddChatBubble(string text, bool isUser)
-        {
-            var border = new Border
-            {
-                Background = new SolidColorBrush(isUser ? 
-                    (Color)ColorConverter.ConvertFromString("#6366f1") : 
-                    (Color)ColorConverter.ConvertFromString("#2D2D44")),
-                CornerRadius = new CornerRadius(12),
-                Padding = new Thickness(15),
-                Margin = new Thickness(isUser ? 50 : 0, 5, isUser ? 0 : 50, 5),
-                HorizontalAlignment = isUser ? HorizontalAlignment.Right : HorizontalAlignment.Left
-            };
-
-            var textBlock = new TextBlock
-            {
-                Text = text,
-                Foreground = Brushes.White,
-                TextWrapping = TextWrapping.Wrap,
-                FontSize = 14
-            };
-
-            border.Child = textBlock;
-            ChatHistoryPanel.Children.Add(border);
-            return textBlock;
-        }
+        // Note: AI Advisor functionality has been moved to the MVVM-based AdvisorView.
+        // The following methods were removed as they referenced UI controls not in XAML:
+        // - Analyze_Click (referenced AdvisorInput, DomainSelector, ChatScroll, ChatHistoryPanel)
+        // - AddChatBubble (referenced ChatHistoryPanel)
+        // Please use the AdvisorView user control for AI Advisor functionality.
 
         // ============================================
         // EXCEL IMPORT IMPLEMENTATION
@@ -462,56 +534,8 @@ namespace FinanzasPersonal.Views
         // UTILITIES
         // ============================================
         
-        private void AddLogEntry(string level, string message)
-        {
-            var timestamp = DateTime.Now.ToString("HH:mm:ss");
-            var color = level switch
-            {
-                "ERROR" => "#ef4444",
-                "WARNING" => "#f59e0b",
-                "SUCCESS" => "#10b981",
-                _ => "#6b7280"
-            };
-
-            var panel = new StackPanel
-            {
-                Orientation = Orientation.Horizontal,
-                Margin = new Thickness(0, 2, 0, 2)
-            };
-
-            panel.Children.Add(new TextBlock
-            {
-                Text = timestamp,
-                Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8b8ea8")),
-                FontSize = 11,
-                Margin = new Thickness(0, 0, 10, 0)
-            });
-
-            panel.Children.Add(new TextBlock
-            {
-                Text = level,
-                Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(color)),
-                FontSize = 11,
-                FontWeight = FontWeights.Bold,
-                Margin = new Thickness(0, 0, 10, 0)
-            });
-
-            panel.Children.Add(new TextBlock
-            {
-                Text = message,
-                Foreground = Brushes.White,
-                FontSize = 11,
-                TextWrapping = TextWrapping.Wrap
-            });
-
-            ActivityLog.Children.Insert(1, panel);
-
-            // Keep last 50 entries
-            while (ActivityLog.Children.Count > 51) // +1 for title
-            {
-                ActivityLog.Children.RemoveAt(ActivityLog.Children.Count - 1);
-            }
-        }
+        // Note: AddLogEntry method removed as it referenced the non-existent ActivityLog panel.
+        // Logging functionality should be implemented via MVVM or a dedicated logging service.
 
         private void HealthCheck_Click(object sender, RoutedEventArgs e)
         {
@@ -528,40 +552,76 @@ namespace FinanzasPersonal.Views
             MessageBox.Show(message, "Health Check", MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
+        // F-04: Enhanced Toast Notifications using ToastManager
         private void ShowToast(string message, string type = "Info")
         {
-            var border = new Border
+            ToastNotification.ToastType toastType = type switch
             {
-                Background = type == "Success" ? (Brush)FindResource("SuccessBrush") : 
-                             type == "Warning" ? (Brush)FindResource("PrimaryBrush") : 
-                             (Brush)FindResource("SurfaceBrush"),
-                CornerRadius = new CornerRadius(8),
-                Padding = new Thickness(15, 10, 15, 10),
-                Margin = new Thickness(0, 0, 0, 10),
-                Opacity = 0,
-                BorderBrush = (Brush)FindResource("BorderBrush"),
-                BorderThickness = new Thickness(1)
+                "Success" => ToastNotification.ToastType.Success,
+                "Error" => ToastNotification.ToastType.Error,
+                "Warning" => ToastNotification.ToastType.Warning,
+                _ => ToastNotification.ToastType.Info
             };
-
-            var text = new TextBlock
+            
+            string title = type switch
             {
-                Text = message,
-                Foreground = Brushes.White,
-                FontWeight = FontWeights.SemiBold
+                "Success" => "Éxito",
+                "Error" => "Error",
+                "Warning" => "Advertencia",
+                _ => "Información"
             };
+            
+            // Use ToastManager for proper stacking (max 3) and 3s auto-close
+            ToastManager.ShowToast(title, message, toastType, 3);
+        }
+    }
+    
+    // F-01: GridLength Animation Helper
+    public class GridLengthAnimation : AnimationTimeline
+    {
+        public static readonly DependencyProperty FromProperty = DependencyProperty.Register(
+            "From", typeof(GridLength), typeof(GridLengthAnimation));
+        
+        public static readonly DependencyProperty ToProperty = DependencyProperty.Register(
+            "To", typeof(GridLength), typeof(GridLengthAnimation));
+        
+        public static readonly DependencyProperty EasingFunctionProperty = DependencyProperty.Register(
+            "EasingFunction", typeof(IEasingFunction), typeof(GridLengthAnimation));
 
-            border.Child = text;
-            ToastArea.Children.Add(border);
+        public GridLength From
+        {
+            get => (GridLength)GetValue(FromProperty);
+            set => SetValue(FromProperty, value);
+        }
 
-            // Animation
-            var fadeIn = new DoubleAnimation(0, 1, TimeSpan.FromSeconds(0.3));
-            var fadeOut = new DoubleAnimation(1, 0, TimeSpan.FromSeconds(0.3));
-            fadeOut.BeginTime = TimeSpan.FromSeconds(3);
+        public GridLength To
+        {
+            get => (GridLength)GetValue(ToProperty);
+            set => SetValue(ToProperty, value);
+        }
 
-            fadeOut.Completed += (s, e) => ToastArea.Children.Remove(border);
+        public IEasingFunction EasingFunction
+        {
+            get => (IEasingFunction)GetValue(EasingFunctionProperty);
+            set => SetValue(EasingFunctionProperty, value);
+        }
 
-            border.BeginAnimation(UIElement.OpacityProperty, fadeIn);
-            border.BeginAnimation(UIElement.OpacityProperty, fadeOut);
+        public override Type TargetPropertyType => typeof(GridLength);
+
+        protected override Freezable CreateInstanceCore()
+        {
+            return new GridLengthAnimation();
+        }
+
+        public override object GetCurrentValue(object defaultOriginValue, object defaultDestinationValue, AnimationClock animationClock)
+        {
+            if (animationClock.CurrentProgress == null) return From;
+            
+            double progress = EasingFunction?.Ease(animationClock.CurrentProgress.Value) ?? animationClock.CurrentProgress.Value;
+            double fromVal = From.Value;
+            double toVal = To.Value;
+            
+            return new GridLength(fromVal + (toVal - fromVal) * progress, GridUnitType.Pixel);
         }
     }
 }

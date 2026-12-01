@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="KdpMasterSuite.Views.Pages.HomePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:KdpMasterSuite.Views.Pages"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="KDP Master Suite"
+                   Style="{StaticResource TitleTextBlockStyle}"
+                   Margin="0,0,0,16"/>
+
+        <TextBlock Grid.Row="1"
+                   Text="Sistema de gestión de conocimiento y transcripciones"
+                   Style="{StaticResource BodyTextBlockStyle}"
+                   Opacity="0.8"
+                   Margin="0,0,0,24"/>
+
+        <StackPanel Grid.Row="2" Spacing="12">
+            <TextBlock Text="Módulos disponibles:" 
+                       Style="{StaticResource SubtitleTextBlockStyle}"
+                       Margin="0,0,0,8"/>
+            
+            <Button Content="Transcripciones" 
+                    Click="TranscriptionsButton_Click"
+                    Style="{StaticResource AccentButtonStyle}"
+                    HorizontalAlignment="Left"/>
+            
+            <Button Content="Knowledge Base" 
+                    Click="KnowledgeBaseButton_Click"
+                    HorizontalAlignment="Left"/>
+        </StackPanel>
+    </Grid>
+</Page>

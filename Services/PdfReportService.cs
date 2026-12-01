@@ -11,6 +11,7 @@ using iText.Layout.Properties;
 using iText.IO.Image;
 using LiveChartsCore.SkiaSharpView.SKCharts;
 using SkiaSharp;
+using FinanzasPersonal.Core.Services; // Para WealthOSMetrics si fuera necesario, usaremos FinancialContext
 
 namespace FinanzasPersonal.Services
 {
@@ -139,6 +140,67 @@ namespace FinanzasPersonal.Services
             using var image = chart.GetImage();
             using var data = image.Encode(SKEncodedImageFormat.Png, 100);
             return data.ToArray();
+        }
+
+        public void GenerateFamilyOfficeReport(string filePath, FinancialSummary summary, List<Transaction> transactions, FinancialContext context)
+        {
+            using var writer = new PdfWriter(filePath);
+            using var pdf = new PdfDocument(writer);
+            using var document = new Document(pdf);
+
+            var primaryColor = new DeviceRgb(99, 102, 241);
+            var headerBg = new DeviceRgb(45, 45, 68);
+
+            // Header
+            document.Add(new Paragraph("FAMILY OFFICE REPORT")
+                .SetFontSize(26)
+                .SetBold()
+                .SetFontColor(primaryColor)
+                .SetTextAlignment(TextAlignment.CENTER));
+
+            document.Add(new Paragraph($"Wealth OS Analysis - {DateTime.Now:MMMM yyyy}")
+                .SetFontSize(14)
+                .SetTextAlignment(TextAlignment.CENTER)
+                .SetFontColor(ColorConstants.GRAY));
+
+            document.Add(new Paragraph("\n"));
+
+            // Wealth OS Metrics Table
+            document.Add(new Paragraph("Wealth OS Metrics")
+                .SetFontSize(16)
+                .SetBold()
+                .SetFontColor(primaryColor));
+
+            var table = new Table(UnitValue.CreatePercentArray(2)).UseAllAvailableWidth();
+            
+            // Extraer métricas del contexto (Dictionary)
+            var runway = context.KeyMetrics.GetValueOrDefault("RunwayMonths", 0);
+            var savingsRate = context.KeyMetrics.GetValueOrDefault("SavingsRateL3M", 0);
+
+            AddMetricRow(table, "Net Worth", $"{summary.TotalBalance:C2}", headerBg);
+            AddMetricRow(table, "Monthly Cash Flow", $"{summary.MonthlySavings:C2}", headerBg);
+            AddMetricRow(table, "Savings Rate (L3M)", $"{savingsRate:F1}%", headerBg);
+            AddMetricRow(table, "Runway (Survival)", $"{runway:F1} months", headerBg);
+            
+            document.Add(table);
+            document.Add(new Paragraph("\n"));
+
+            // Business Insights
+            document.Add(new Paragraph("Business & Investment Opportunities")
+                .SetFontSize(16)
+                .SetBold()
+                .SetFontColor(primaryColor));
+
+            foreach(var idea in context.BusinessContext.EvaluatedModels.Take(3))
+            {
+                document.Add(new Paragraph($"• {idea.ModelName} ({idea.Status}) - ROI: {idea.PotentialRoi}%"));
+            }
+        }
+
+        private void AddMetricRow(Table table, string label, string value, DeviceRgb bg)
+        {
+            table.AddCell(new Cell().Add(new Paragraph(label)).SetBold().SetBackgroundColor(bg).SetFontColor(ColorConstants.WHITE));
+            table.AddCell(new Cell().Add(new Paragraph(value)).SetTextAlignment(TextAlignment.RIGHT));
         }
     }
 }

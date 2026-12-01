@@ -1,231 +1,362 @@
 using System;
+using System.IO;
+using System.Net.Http;
 using System.Threading.Tasks;
-using Serilog;
+using System.Windows;
+using FinanzasPersonal.Models;
 
 namespace FinanzasPersonal.Core.ErrorHandling
 {
     /// <summary>
-    /// Categorías de errores para logging y manejo específico
-    /// </summary>
-    public enum ErrorCategory
-    {
-        Database,
-        FileSystem,
-        Network,
-        Validation,
-        Business,
-        Security,
-        Unknown
-    }
-
-    /// <summary>
-    /// Excepción personalizada con categoría y contexto
-    /// </summary>
-    public class FinanzasException : Exception
-    {
-        public ErrorCategory Category { get; set; }
-        public string UserMessage { get; set; }
-        public bool IsRecoverable { get; set; }
-
-        public FinanzasException(string message, ErrorCategory category, bool isRecoverable = true) 
-            : base(message)
-        {
-            Category = category;
-            UserMessage = message;
-            IsRecoverable = isRecoverable;
-        }
-
-        public FinanzasException(string message, Exception innerException, ErrorCategory category, bool isRecoverable = true) 
-            : base(message, innerException)
-        {
-            Category = category;
-            UserMessage = message;
-            IsRecoverable = isRecoverable;
-        }
-    }
-
-    /// <summary>
-    /// Manejador centralizado de errores con logging y retry logic
+    /// Manejador centralizado de errores con retry logic y mensajes user-friendly
     /// </summary>
     public static class ErrorHandler
     {
-        private const int MAX_RETRY_ATTEMPTS = 3;
-        private const int RETRY_DELAY_MS = 1000;
+        // =============================================
+        // RETRY LOGIC
+        // =============================================
 
-        /// <summary>
-        /// Ejecuta una acción con retry automático en caso de fallo
-        /// </summary>
         public static async Task<T> ExecuteWithRetryAsync<T>(
-            Func<Task<T>> action,
-            int maxAttempts = MAX_RETRY_ATTEMPTS,
-            string operationName = "Unknown Operation")
+            Func<Task<T>> operation,
+            int maxAttempts = 3,
+            int delayMilliseconds = 1000,
+            string operationName = "Operación")
         {
-            int attempt = 0;
-            Exception? lastException = null;
+            Exception lastException = null;
 
-            while (attempt < maxAttempts)
+            for (int attempt = 1; attempt <= maxAttempts; attempt++)
             {
-                attempt++;
                 try
                 {
-                    Log.Debug($"[{operationName}] Intento {attempt}/{maxAttempts}");
-                    return await action();
+                    return await operation();
                 }
-                catch (Exception ex)
+                catch (Exception ex) when (IsRetryable(ex))
                 {
                     lastException = ex;
-                    Log.Warning(ex, $"[{operationName}] Intento {attempt}/{maxAttempts} falló: {ex.Message}");
 
                     if (attempt < maxAttempts)
                     {
-                        await Task.Delay(RETRY_DELAY_MS * attempt); // Backoff exponencial
+                        LogRetry(operationName, attempt, maxAttempts, ex);
+                        await Task.Delay(delayMilliseconds * attempt); // Exponential backoff
                     }
+                }
+                catch (Exception ex)
+                {
+                    // Non-retryable exceptions are thrown immediately
+                    throw new OperationException(operationName, ex);
                 }
             }
 
-            Log.Error(lastException, $"[{operationName}] Falló después de {maxAttempts} intentos");
-            throw new FinanzasException(
-                $"La operación '{operationName}' falló después de {maxAttempts} intentos.",
-                lastException!,
-                ErrorCategory.Unknown,
-                isRecoverable: false
+            throw new OperationException(
+                $"{operationName} falló después de {maxAttempts} intentos", 
+                lastException,
+                operationName
             );
         }
 
-        /// <summary>
-        /// Ejecuta una acción sin retry (para operaciones críticas)
-        /// </summary>
-        public static async Task<T> ExecuteSafeAsync<T>(
-            Func<Task<T>> action,
-            string operationName = "Unknown Operation",
-            ErrorCategory category = ErrorCategory.Unknown)
+        private static bool IsRetryable(Exception ex)
         {
-            try
-            {
-                Log.Debug($"[{operationName}] Iniciando operación");
-                var result = await action();
-                Log.Debug($"[{operationName}] Operación completada exitosamente");
-                return result;
-            }
-            catch (Exception ex)
-            {
-                Log.Error(ex, $"[{operationName}] Error: {ex.Message}");
-                throw new FinanzasException(
-                    GetUserFriendlyMessage(ex, operationName),
-                    ex,
-                    category,
-                    isRecoverable: IsRecoverableError(ex)
-                );
-            }
+            return ex is TimeoutException
+                || ex is HttpRequestException
+                || ex is IOException
+                || (ex.InnerException != null && IsRetryable(ex.InnerException));
         }
 
-        /// <summary>
-        /// Convierte excepciones técnicas en mensajes user-friendly
-        /// </summary>
-        private static string GetUserFriendlyMessage(Exception ex, string operationName)
+        // =============================================
+        // USER-FRIENDLY MESSAGES
+        // =============================================
+
+        public static string GetUserFriendlyMessage(Exception ex)
         {
             return ex switch
             {
-                System.Data.SqlClient.SqlException sqlEx => 
-                    "❌ Error de base de datos. Verifique que SQL Server LocalDB esté instalado y ejecutándose.",
-                
-                System.IO.IOException ioEx => 
-                    "❌ Error de archivo. Verifique que tenga permisos de lectura/escritura.",
-                
-                System.Net.Http.HttpRequestException httpEx => 
-                    "❌ Error de red. Verifique que Ollama esté ejecutándose en http://localhost:11434",
-                
-                UnauthorizedAccessException => 
-                    "❌ Acceso denegado. Ejecute la aplicación como administrador.",
-                
-                OutOfMemoryException => 
-                    "❌ Memoria insuficiente. Cierre otras aplicaciones e intente nuevamente.",
-                
                 TimeoutException => 
-                    $"❌ La operación '{operationName}' tardó demasiado tiempo.",
-                
-                _ => $"❌ Error inesperado en '{operationName}': {ex.Message}"
+                    "⏱️ La operación tardó demasiado tiempo.\n\nIntenta nuevamente o verifica tu conexión.",
+
+                HttpRequestException httpEx when httpEx.Message.Contains("localhost:11434") =>
+                    "🤖 No se pudo conectar con Ollama.\n\n" +
+                    "Verifica que Ollama esté ejecutándose:\n" +
+                    "1. Abre PowerShell\n" +
+                    "2. Ejecuta: ollama serve\n" +
+                    "3. Intenta nuevamente",
+
+                HttpRequestException =>
+                    "🌐 Error de conexión a internet.\n\n" +
+                    "Verifica tu conexión y vuelve a intentarlo.",
+
+                IOException ioEx when ioEx.Message.Contains("denied") =>
+                    "🔒 Acceso denegado al archivo.\n\n" +
+                    "Verifica que tienes permisos de lectura/escritura.\n" +
+                    "Intenta ejecutar la aplicación como administrador.",
+
+                IOException =>
+                    "📁 Error al acceder al archivo.\n\n" +
+                    "Verifica que el archivo exista y no esté en uso por otra aplicación.",
+
+                UnauthorizedAccessException =>
+                    "🚫 No tienes permisos suficientes.\n\n" +
+                    "Ejecuta la aplicación como administrador.",
+
+                FormatException =>
+                    "⚠️ Formato de datos inválido.\n\n" +
+                    "Verifica que los datos ingresados sean correctos.",
+
+                ArgumentNullException argEx =>
+                    $"❌ Dato requerido faltante: {argEx.ParamName}\n\n" +
+                    "Por favor completa todos los campos obligatorios.",
+
+                InvalidOperationException =>
+                    "⚠️ Operación no válida en este momento.\n\n" +
+                    "Verifica el estado de la aplicación e intenta nuevamente.",
+
+                OperationException opEx =>
+                    $"❌ Error en {opEx.OperationName}:\n\n{opEx.InnerException?.Message ?? opEx.Message}",
+
+                _ =>
+                    $"❌ Error inesperado:\n\n{ex.Message}\n\n" +
+                    "Si el problema persiste, contacta al soporte."
             };
         }
 
-        /// <summary>
-        /// Determina si un error es recuperable
-        /// </summary>
-        private static bool IsRecoverableError(Exception ex)
+        // =============================================
+        // ERROR DISPLAY
+        // =============================================
+
+        public static void ShowError(Exception ex, string title = "Error")
         {
-            return ex is not (OutOfMemoryException or StackOverflowException or AccessViolationException);
+            var message = GetUserFriendlyMessage(ex);
+            MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Error);
+            LogError(ex);
         }
 
-        /// <summary>
-        /// Registra un error en el log de auditoría
-        /// </summary>
-        public static void LogToAudit(Exception ex, string context)
+        public static void ShowWarning(string message, string title = "Advertencia")
         {
-            var auditMessage = $"ERROR | {context} | {ex.GetType().Name} | {ex.Message}";
-            Log.Error(ex, auditMessage);
+            MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Warning);
         }
 
-        /// <summary>
-        /// Maneja un error de forma global (logs + notificación)
-        /// </summary>
-        public static void HandleError(Exception ex, string context)
+        public static void ShowInfo(string message, string title = "Información")
         {
-            Log.Error(ex, "Error en {Context}: {Message}", context, ex.Message);
-            
-            // Si es una excepción de nuestro negocio, usamos su mensaje amigable
-            string message = ex is FinanzasException fx ? fx.UserMessage : GetUserFriendlyMessage(ex, context);
-            
-            // Intentar mostrar vía ToastService (si está en el hilo UI)
+            MessageBox.Show(message, title, MessageBoxButton.OK, MessageBoxImage.Information);
+        }
+
+        public static MessageBoxResult ShowConfirmation(string message, string title = "Confirmación")
+        {
+            return MessageBox.Show(message, title, MessageBoxButton.YesNo, MessageBoxImage.Question);
+        }
+
+        // =============================================
+        // LOGGING
+        // =============================================
+
+        private static void LogError(Exception ex)
+        {
             try
             {
-                FinanzasPersonal.Services.ToastService.ShowError(message);
+                var logPath = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "FinanzasPersonal",
+                    "logs"
+                );
+
+                Directory.CreateDirectory(logPath);
+
+                var logFile = Path.Combine(logPath, $"errors_{DateTime.Now:yyyyMMdd}.log");
+
+                var logEntry = $@"
+[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] ERROR
+Type: {ex.GetType().Name}
+Message: {ex.Message}
+StackTrace: {ex.StackTrace}
+{(ex.InnerException != null ? $"InnerException: {ex.InnerException.Message}" : "")}
+----------------------------------------
+";
+
+                File.AppendAllText(logFile, logEntry);
             }
             catch
             {
-                // Fallback a MessageBox si ToastService falla o no está en hilo UI
-                System.Windows.MessageBox.Show(message, "Error en " + context, System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+                // Si falla el logging, no queremos interrumpir el flujo
             }
         }
-    }
 
-    /// <summary>
-    /// Extensiones para manejo de errores
-    /// </summary>
-    public static class ErrorHandlingExtensions
-    {
-        /// <summary>
-        /// Ejecuta una acción y captura excepciones de forma segura
-        /// </summary>
-        public static bool TryExecute(this Action action, out Exception exception)
+        private static void LogRetry(string operationName, int attempt, int maxAttempts, Exception ex)
         {
-            exception = null!;
             try
             {
-                action();
+                var logPath = Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                    "FinanzasPersonal",
+                    "logs"
+                );
+
+                Directory.CreateDirectory(logPath);
+
+                var logFile = Path.Combine(logPath, $"retry_{DateTime.Now:yyyyMMdd}.log");
+
+                var logEntry = $@"
+[{DateTime.Now:yyyy-MM-dd HH:mm:ss}] RETRY {attempt}/{maxAttempts}
+Operation: {operationName}
+Error: {ex.Message}
+";
+
+                File.AppendAllText(logFile, logEntry);
+            }
+            catch
+            {
+                // Si falla el logging, no queremos interrumpir el flujo
+            }
+        }
+
+        // =============================================
+        // VALIDATION ERROR HANDLING
+        // =============================================
+
+        public static void HandleValidationError(ValidationResult result)
+        {
+            if (result.IsValid)
+                return;
+
+            var message = "❌ Errores de validación:\n\n" + result.GetFormattedErrors();
+            ShowWarning(message, "Validación");
+        }
+
+        // =============================================
+        // ASYNC ERROR HANDLING
+        // =============================================
+
+        public static async Task<bool> TryExecuteAsync(
+            Func<Task> operation,
+            string successMessage = null,
+            string errorTitle = "Error")
+        {
+            try
+            {
+                await operation();
+
+                if (!string.IsNullOrEmpty(successMessage))
+                {
+                    ShowInfo(successMessage, "Éxito");
+                }
+
                 return true;
             }
             catch (Exception ex)
             {
-                exception = ex;
-                Log.Error(ex, "Error en TryExecute");
+                ShowError(ex, errorTitle);
                 return false;
             }
         }
 
-        /// <summary>
-        /// Ejecuta una función y retorna un valor por defecto en caso de error
-        /// </summary>
-        public static T? ExecuteOrDefault<T>(this Func<T> func, T? defaultValue = default)
+        public static async Task<(bool success, T result)> TryExecuteAsync<T>(
+            Func<Task<T>> operation,
+            string errorTitle = "Error")
         {
             try
             {
-                return func();
+                var result = await operation();
+                return (true, result);
             }
             catch (Exception ex)
             {
-                Log.Warning(ex, $"Error en ExecuteOrDefault, retornando valor por defecto: {defaultValue}");
-                return defaultValue;
+                ShowError(ex, errorTitle);
+                return (false, default(T));
             }
         }
+
+        // =============================================
+        // SPECIFIC ERROR HANDLERS
+        // =============================================
+
+        public static void HandleDatabaseError(Exception ex)
+        {
+            var message = "💾 Error en la base de datos.\n\n";
+
+            if (ex.Message.Contains("locked"))
+            {
+                message += "La base de datos está bloqueada por otra operación.\n" +
+                          "Espera unos segundos e intenta nuevamente.";
+            }
+            else if (ex.Message.Contains("disk"))
+            {
+                message += "No hay suficiente espacio en disco.\n" +
+                          "Libera espacio e intenta nuevamente.";
+            }
+            else
+            {
+                message += "Verifica que la base de datos no esté corrupta.\n" +
+                          "Puedes intentar restaurar desde un backup.";
+            }
+
+            ShowError(new Exception(message, ex), "Error de Base de Datos");
+        }
+
+        public static void HandleFileProcessingError(Exception ex, string fileName)
+        {
+            var message = $"📄 Error procesando archivo: {fileName}\n\n";
+
+            if (ex is UnauthorizedAccessException)
+            {
+                message += "No tienes permisos para acceder a este archivo.";
+            }
+            else if (ex is IOException ioEx && ioEx.Message.Contains("used by another process"))
+            {
+                message += "El archivo está siendo usado por otra aplicación.\n" +
+                          "Cierra el archivo e intenta nuevamente.";
+            }
+            else
+            {
+                message += ex.Message;
+            }
+
+            ShowError(new Exception(message, ex), "Error de Archivo");
+        }
+
+        public static void HandleNetworkError(Exception ex)
+        {
+            var message = "🌐 Error de red.\n\n";
+
+            if (ex is TimeoutException)
+            {
+                message += "La operación tardó demasiado tiempo.\n" +
+                          "Verifica tu conexión a internet.";
+            }
+            else if (ex is HttpRequestException)
+            {
+                message += "No se pudo establecer conexión.\n" +
+                          "Verifica que el servidor esté disponible.";
+            }
+            else
+            {
+                message += ex.Message;
+            }
+
+            ShowError(new Exception(message, ex), "Error de Red");
+        }
+    }
+
+    // =============================================
+    // CUSTOM EXCEPTIONS
+    // =============================================
+
+    public class OperationException : Exception
+    {
+        public string OperationName { get; }
+
+        public OperationException(string operationName, Exception innerException)
+            : base($"Error en operación: {operationName}", innerException)
+        {
+            OperationName = operationName;
+        }
+
+        public OperationException(string message, Exception innerException, string operationName)
+            : base(message, innerException)
+        {
+            OperationName = operationName;
+        }
+    }
+
+    public class ValidationException : Exception
+    {
+        public ValidationException(string message) : base(message) { }
     }
 }

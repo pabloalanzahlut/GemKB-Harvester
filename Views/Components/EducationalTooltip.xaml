@@ -1,0 +1,99 @@
+<UserControl x:Class="FinanzasPersonal.Views.Components.EducationalTooltip"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+              xmlns:local="clr-namespace:FinanzasPersonal.Views.Components"
+              xmlns:conv="clr-namespace:FinanzasPersonal.Converters"
+             xmlns:vm="clr-namespace:FinanzasPersonal.ViewModels"
+             mc:Ignorable="d" 
+             d:DesignHeight="180" d:DesignWidth="320">
+    <UserControl.Resources>
+        <conv:BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
+        <Style x:Key="TooltipTitleStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+        </Style>
+        <Style x:Key="TooltipLabelStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+            <Setter Property="Margin" Value="0,2,0,0"/>
+        </Style>
+        <Style x:Key="TooltipValueStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="{DynamicResource PrimaryTextBrush}"/>
+        </Style>
+        <Style x:Key="TooltipExplanationStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+            <Setter Property="TextAlignment" Value="Left"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,8,0,0"/>
+        </Style>
+        <Style x:Key="TooltipReferenceStyle" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontStyle" Value="Italic"/>
+            <Setter Property="Foreground" Value="{DynamicResource InfoBrush}"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+        </Style>
+        <Style x:Key="CloseButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryTextBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="4"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </UserControl.Resources>
+    <Border Background="{DynamicResource SurfaceBrush}" 
+            BorderBrush="{Binding BorderBrush, RelativeSource={RelativeSource AncestorType=UserControl}}"
+            BorderThickness="2" CornerRadius="8" Padding="12" Margin="4"
+            Visibility="{Binding IsOpen, Converter={StaticResource BooleanToVisibilityConverter}}">
+        <StackPanel>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="?" FontSize="12" FontWeight="Bold" 
+                           Foreground="{DynamicResource InfoBrush}"
+                           VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBlock Text="{Binding MetricName, Mode=OneWay}" 
+                           Style="{StaticResource TooltipTitleStyle}" Grid.Column="0"/>
+                <Button Content="×" Style="{StaticResource CloseButtonStyle}" 
+                        Click="Close_Click" Grid.Column="1"/>
+            </Grid>
+            
+            <Grid Margin="0,8,0,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Valor:" Style="{StaticResource TooltipLabelStyle}"/>
+                <TextBlock Text="{Binding CurrentValue, Mode=OneWay}" 
+                           Style="{StaticResource TooltipValueStyle}" Grid.Column="2"/>
+            </Grid>
+            
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="8"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="Ideal:" Style="{StaticResource TooltipLabelStyle}"/>
+                <TextBlock Text="{Binding IdealRange, Mode=OneWay}" 
+                           Style="{StaticResource TooltipValueStyle}" Grid.Column="2"/>
+            </Grid>
+            
+            <TextBlock Text="{Binding Explanation, Mode=OneWay}" 
+                       Style="{StaticResource TooltipExplanationStyle}"/>
+            <TextBlock Text="{Binding ReferenceValue, Mode=OneWay}" 
+                       Style="{StaticResource TooltipReferenceStyle}"/>
+        </StackPanel>
+    </Border>
+</UserControl>

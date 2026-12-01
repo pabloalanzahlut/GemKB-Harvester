@@ -1,0 +1,133 @@
+<UserControl x:Class="FinanzasPersonal.Views.Analytics.AdvancedAnalyticsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+              xmlns:lvc="clr-namespace:LiveChartsCore.SkiaSharpView.WPF;assembly=LiveChartsCore.SkiaSharpView.WPF"
+             xmlns:vm="clr-namespace:FinanzasPersonal.ViewModels"
+             mc:Ignorable="d" 
+             d:DesignHeight="700" d:DesignWidth="1000">
+    
+    <UserControl.DataContext>
+        <vm:AdvancedAnalyticsViewModel />
+    </UserControl.DataContext>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="Analytics Avanzado &amp; Proyecciones" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource TextBrush}"/>
+            <TextBlock Text="Motor de predicción financiera y simulador Monte Carlo (Fase 4)" FontSize="14" Foreground="{DynamicResource TextMutedBrush}"/>
+            <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource PrimaryBrush}" Margin="0,5,0,0"/>
+        </StackPanel>
+
+        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Section 1: What-If & Forecasting -->
+                <Border Grid.Row="0" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="10" Padding="20" Margin="0,0,0,20">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        
+                        <!-- Controls -->
+                        <StackPanel Grid.Column="0" Margin="0,0,20,0">
+                            <TextBlock Text="Simulador 'Qué pasaría si...'" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,15"/>
+                            
+                            <TextBlock Text="Ajuste Ingresos (%)" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBox Text="{Binding ScenarioConfig.IncomeAdjustmentPercentage}" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="5" Margin="0,0,0,10"/>
+                            
+                            <TextBlock Text="Ajuste Gastos (%)" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBox Text="{Binding ScenarioConfig.ExpenseAdjustmentPercentage}" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="5" Margin="0,0,0,10"/>
+                            
+                            <TextBlock Text="Inflación Anual (%)" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBox Text="{Binding ScenarioConfig.InflationRate}" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="5" Margin="0,0,0,15"/>
+                            
+                            <Button Content="Ejecutar Proyección" Command="{Binding RunPredictionCommand}" 
+                                    Background="{DynamicResource PrimaryBrush}" Foreground="White" Padding="10" BorderThickness="0"/>
+                        </StackPanel>
+
+                        <!-- Chart -->
+                        <Grid Grid.Column="1">
+                            <TextBlock Text="Proyección de Patrimonio (12 Meses)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Top"/>
+                            <lvc:CartesianChart Series="{Binding PredictionSeries}" Margin="0,25,0,0"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Section 2: FIRE Monte Carlo -->
+                <Border Grid.Row="1" Background="{DynamicResource CardBackgroundBrush}" CornerRadius="10" Padding="20">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="300"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Controls -->
+                        <StackPanel Grid.Column="0" Margin="0,0,20,0">
+                            <TextBlock Text="Simulación FIRE (Monte Carlo)" FontSize="16" FontWeight="Bold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,15"/>
+                            
+                            <TextBlock Text="Portafolio Actual" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBox Text="{Binding FireConfig.CurrentPortfolio}" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="5" Margin="0,0,0,10"/>
+                            
+                            <TextBlock Text="Ahorro Anual" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBox Text="{Binding FireConfig.AnnualSavings}" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="5" Margin="0,0,0,10"/>
+                            
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,5,0">
+                                    <TextBlock Text="Retorno (%)" Foreground="{DynamicResource TextMutedBrush}"/>
+                                    <TextBox Text="{Binding FireConfig.MeanReturn}" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="5"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="5,0,0,0">
+                                    <TextBlock Text="Volatilidad (%)" Foreground="{DynamicResource TextMutedBrush}"/>
+                                    <TextBox Text="{Binding FireConfig.Volatility}" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="5"/>
+                                </StackPanel>
+                            </Grid>
+
+                            <TextBlock Text="Años a Simular" Foreground="{DynamicResource TextMutedBrush}"/>
+                            <TextBox Text="{Binding FireConfig.Years}" Background="Transparent" Foreground="{DynamicResource TextBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="5" Margin="0,0,0,15"/>
+
+                            <Button Content="Simular 1000 Escenarios" Command="{Binding RunFireSimulationCommand}" 
+                                    Background="{DynamicResource PrimaryBrush}" Foreground="White" Padding="10" BorderThickness="0"/>
+
+                            <!-- Result Stats -->
+                            <StackPanel Margin="0,20,0,0">
+                                <TextBlock Text="Probabilidad de Éxito" Foreground="{DynamicResource TextMutedBrush}"/>
+                                <TextBlock Text="{Binding FireResult.SuccessRate, StringFormat={}{0:F1}%}" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource SuccessBrush}"/>
+                                <TextBlock Text="*Portafolio > 0 al final del periodo" FontSize="10" Foreground="{DynamicResource TextMutedBrush}"/>
+                            </StackPanel>
+                        </StackPanel>
+
+                        <!-- Chart -->
+                        <Grid Grid.Column="1">
+                            <TextBlock Text="Trayectorias de Patrimonio (Monte Carlo)" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" VerticalAlignment="Top"/>
+                            <lvc:CartesianChart Series="{Binding FireSeries}" XAxes="{Binding DateAxis}" Margin="0,25,0,0"/>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </ScrollViewer>
+
+        <!-- Loading Overlay Local -->
+        <Grid Grid.RowSpan="2" Background="#AA000000" Visibility="{Binding IsBusy, Converter={StaticResource BooleanToVisibilityConverter}}">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+                <TextBlock Text="Calculando..." FontSize="16" FontWeight="Bold" Foreground="White" HorizontalAlignment="Center"/>
+                <TextBlock Text="Ejecutando modelos matemáticos" FontSize="12" Foreground="{DynamicResource TextMutedBrush}" HorizontalAlignment="Center"/>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

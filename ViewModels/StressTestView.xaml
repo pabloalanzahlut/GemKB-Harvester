@@ -1,0 +1,120 @@
+<UserControl x:Class="FinanzasPersonal.Views.WealthOS.StressTestView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:FinanzasPersonal.ViewModels"
+             mc:Ignorable="d" 
+             d:DesignHeight="600" d:DesignWidth="800">
+    
+    <UserControl.DataContext>
+        <vm:StressTestViewModel />
+    </UserControl.DataContext>
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,20">
+            <TextBlock Text="Módulo 9: Resiliencia Financiera" FontSize="24" FontWeight="Bold" Foreground="White"/>
+            <TextBlock Text="Stress Testing y Antifragilidad (Wealth OS)" FontSize="14" Foreground="#8b8ea8"/>
+        </StackPanel>
+
+        <!-- Score Banner -->
+        <Border Grid.Row="1" Background="#2D2D44" CornerRadius="10" Padding="20" Margin="0,0,0,20">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Text="Puntuación de Resiliencia" Foreground="#8b8ea8" FontSize="14"/>
+                    <TextBlock Text="{Binding Result.ResilienceScore, StringFormat='{}{0}/100'}" FontSize="32" FontWeight="Bold" Foreground="#10b981"/>
+                    <TextBlock Text="Basado en capacidad de supervivencia ante cisnes negros" Foreground="#6b7280" FontSize="12"/>
+                </StackPanel>
+                <Button Grid.Column="1" Content="🔄 Recalcular" Command="{Binding RunTestCommand}" 
+                        Background="#6366f1" Foreground="White" Padding="15,8" BorderThickness="0" VerticalAlignment="Center"/>
+            </Grid>
+        </Border>
+
+        <!-- Scenarios -->
+        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+                <ItemsControl ItemsSource="{Binding Result.Scenarios}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Background="#1a1d2e" BorderBrush="#2D2D44" BorderThickness="1" CornerRadius="8" Padding="15" Margin="0,0,0,15">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                    </Grid.RowDefinitions>
+                                    
+                                    <!-- Header -->
+                                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontSize="18" FontWeight="Bold" Foreground="White"/>
+                                            <TextBlock Text="{Binding Description}" Foreground="#8b8ea8" TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                        <Border Grid.Column="1" Background="#2D2D44" CornerRadius="4" Padding="8,4">
+                                            <TextBlock Text="{Binding Status}" FontWeight="Bold" Foreground="White"/>
+                                        </Border>
+                                    </Grid>
+
+                                    <!-- Metrics -->
+                                    <Grid Grid.Row="1" Margin="0,0,0,10">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        
+                                        <StackPanel Grid.Column="0">
+                                            <TextBlock Text="Ingresos Proy." Foreground="#6b7280" FontSize="11"/>
+                                            <TextBlock Text="{Binding ProjectedMonthlyIncome, StringFormat=C0}" Foreground="White" FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1">
+                                            <TextBlock Text="Gastos Proy." Foreground="#6b7280" FontSize="11"/>
+                                            <TextBlock Text="{Binding ProjectedMonthlyExpenses, StringFormat=C0}" Foreground="White" FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="2">
+                                            <TextBlock Text="Burn Rate" Foreground="#6b7280" FontSize="11"/>
+                                            <TextBlock Text="{Binding MonthlyBurnRate, StringFormat=C0}" Foreground="#ef4444" FontWeight="SemiBold"/>
+                                        </StackPanel>
+                                    </Grid>
+
+                                    <!-- Survival Bar -->
+                                    <StackPanel Grid.Row="2">
+                                        <Grid Margin="0,0,0,5">
+                                            <TextBlock Text="Supervivencia Estimada" Foreground="#8b8ea8"/>
+                                            <TextBlock Text="{Binding SurvivalMonths, StringFormat='{}{0:N1} Meses'}" HorizontalAlignment="Right" Foreground="White" FontWeight="Bold"/>
+                                        </Grid>
+                                        <ProgressBar Value="{Binding SurvivalMonths}" Maximum="24" Height="6" Background="#2D2D44" Foreground="#10b981" BorderThickness="0"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <TextBlock Text="Recomendaciones" FontSize="16" FontWeight="Bold" Foreground="White" Margin="0,10,0,10"/>
+                <ItemsControl ItemsSource="{Binding Result.Recommendations}">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <TextBlock Text="{Binding}" Foreground="#e2e8f0" Margin="0,0,0,5" TextWrapping="Wrap"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

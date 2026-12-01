@@ -1,0 +1,111 @@
+[
+  {
+    "id": "tenant-architecture",
+    "content": "Diseñar arquitectura multi-tenant (SCHEMA por tenant o particionado) y RBAC",
+    "status": "pending",
+    "priority": "high"
+  },
+  {
+    "id": "sso-saml",
+    "content": "Configurar SSO/SAML (SSO con eID o IdP corporativo) y rutas de login/callback",
+    "status": "pending",
+    "priority": "high"
+  },
+  {
+    "id": "soc2-controls",
+    "content": "Establecer controles SOC 2: auditoría, retención de logs, cifrado",
+    "status": "pending",
+    "priority": "high"
+  },
+  {
+    "id": "enterprise-api",
+    "content": "Diseñar API empresarial (endpoints REST/GraphQL) y autenticación por tenant",
+    "status": "pending",
+    "priority": "high"
+  },
+  {
+    "id": "webhooks",
+    "content": "Implementar webhooks seguros y verificación de firmas",
+    "status": "pending",
+    "priority": "high"
+  },
+  {
+    "id": "analytics-api",
+    "content": "Tracker de analytics y telemetría para auditoría empresarial",
+    "status": "pending",
+    "priority": "medium"
+  },
+  {
+    "id": "apm-monitoring",
+    "content": "Instrumentación APM y monitoreo de rendimiento (OpenTelemetry)",
+    "status": "pending",
+    "priority": "high"
+  },
+  {
+    "id": "alerting",
+    "content": "Alerting básico ante umbrales de rendimiento e incidencias",
+    "status": "pending",
+    "priority": "medium"
+  },
+  {
+    "id": "ml-predictive",
+    "content": "ML y analítica predictiva con datos simulados",
+    "status": "pending",
+    "priority": "low"
+  },
+  {
+    "id": "iot-integration",
+    "content": "IoT: puente MQTT para ingestión de datos y acciones",
+    "status": "pending",
+    "priority": "low"
+  }
+  ,
+  {
+    "id": "sso-implementation",
+    "content": "Implementar SSO/SAML completo (login + ACS) con IdP corporativo",
+    "status": "pending",
+    "priority": "high"
+  },
+  {
+    "id": "tenant-database",
+    "content": "Configurar base de datos multi-tenant con esquema por tenant y consultas adaptadas",
+    "status": "pending",
+    "priority": "high"
+  },
+  {
+    "id": "rbac-policies",
+    "content": "Completar RBAC y políticas de acceso por roles",
+    "status": "pending",
+    "priority": "high"
+  },
+  {
+    "id": "audit-logs",
+    "content": "Conectar logs con repositorio de auditoría SOC 2 y retención",
+    "status": "pending",
+    "priority": "high"
+  },
+  {
+    "id": "central-logging",
+    "content": "Sustituir logs de consola por logs centralizados y estructurados",
+    "status": "pending",
+    "priority": "high"
+  },
+  {
+    "id": "analytics-collector",
+    "content": "Integrar canal de analytics real y collector de métricas (Prometheus/OpenTelemetry)",
+    "status": "pending",
+    "priority": "medium"
+  },
+  {
+    "id": "ml-pipeline",
+    "content": "Desarrollar pipelines ML completos y datasets para analítica predictiva",
+    "status": "pending",
+    "priority": "medium"
+  },
+  {
+    "id": "mqtt-broker-prod",
+    "content": "Implantar broker MQTT de producción y plan de seguridad para IoT",
+    "status": "pending",
+    "priority": "high"
+  }
+]

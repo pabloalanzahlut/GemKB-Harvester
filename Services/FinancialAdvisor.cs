@@ -12,6 +12,7 @@ using FinanzasPersonal.Core.Security;
 using GemKBHarvester.Core.Prompts;
 using OfficeOpenXml;
 using System.Diagnostics;
+using FinanzasPersonal.Core.Services;
 
 namespace FinanzasPersonal.Services
 {
@@ -19,20 +20,26 @@ namespace FinanzasPersonal.Services
     {
         Task<string> GetAdviceAsync(string userPrompt, string category);
         Task<bool> IsAiOnline();
+        Task<string> GetAdviceWithFullContextAsync(string userPrompt, string category);
     }
 
     public class FinancialAdvisor : IFinancialAdvisor
     {
         private readonly IConfiguration _configuration;
         private readonly IKnowledgeEngine _knowledgeEngine;
+        private readonly IWealthOSContextService _wealthOSContext;
         private readonly HttpClient _httpClient;
         private readonly System.Collections.Concurrent.ConcurrentDictionary<string, string> _resultsCache = new();
         private const int MaxCacheSize = 50;
 
-        public FinancialAdvisor(IConfiguration configuration, IKnowledgeEngine knowledgeEngine)
+        public FinancialAdvisor(
+            IConfiguration configuration, 
+            IKnowledgeEngine knowledgeEngine,
+            IWealthOSContextService wealthOSContext)
         {
             _configuration = configuration;
             _knowledgeEngine = knowledgeEngine;
+            _wealthOSContext = wealthOSContext;
             _httpClient = new HttpClient { Timeout = TimeSpan.FromMinutes(5) };
             ExcelPackage.LicenseContext = LicenseContext.NonCommercial;
         }
@@ -80,7 +87,10 @@ namespace FinanzasPersonal.Services
             }
         }
 
-        public async Task<string> GetAdviceAsync(string userPrompt, string category)
+        /// <summary>
+        /// Versión mejorada con CapPersona y contexto dinámico Wealth OS
+        /// </summary>
+        public async Task<string> GetAdviceWithFullContextAsync(string userPrompt, string category)
         {
             // Security: Input Validation
             if (string.IsNullOrWhiteSpace(userPrompt)) return "Por favor ingrese una consulta válida.";
@@ -90,7 +100,8 @@ namespace FinanzasPersonal.Services
             string sanitizedPrompt = RedactSensitiveData(InputSanitizer.SanitizeText(userPrompt));
 
             // Performance: Check Cache
-            if (_resultsCache.TryGetValue(sanitizedPrompt, out var cachedResponse))
+            string cacheKey = $"{sanitizedPrompt}_{category}_v2";
+            if (_resultsCache.TryGetValue(cacheKey, out var cachedResponse))
             {
                 Log.Information("Cache HIT for query: {Prompt}", sanitizedPrompt.Substring(0, Math.Min(20, sanitizedPrompt.Length)));
                 return cachedResponse;
@@ -101,8 +112,8 @@ namespace FinanzasPersonal.Services
 
             if (await IsAiOnline())
             {
-                Log.Information("Ollama is ONLINE. Querying AI...");
-                response = await QueryOllama(sanitizedPrompt);
+                Log.Information("Ollama is ONLINE. Querying AI with CapPersona + WealthOS Context...");
+                response = await QueryOllamaWithCapPersona(sanitizedPrompt, category);
                 if (!response.StartsWith("Error"))
                 {
                     aiSuccess = true;
@@ -111,70 +122,107 @@ namespace FinanzasPersonal.Services
             
             if (!aiSuccess)
             {
-                Log.Warning("Ollama no disponible. Cambiando a modo Base de Conocimiento (Fallback).");
+                Log.Warning("Ollama no disponible. Cambiando a modo Base de Conocimiento + Heurísticas (Fallback).");
                 
-                // 1. Búsqueda en Base de Conocimiento (RAG Local)
+                // 1. Búsqueda en Base de Conocimiento con scoring de 12 módulos (RAG Local)
                 var kbResponse = await _knowledgeEngine.QueryAsync(sanitizedPrompt, category);
                 
-                // 2. Aplicar Reglas Heurísticas Locales (Sin IA)
-                var heuristicResponse = ApplyLocalHeuristics(sanitizedPrompt);
+                // 2. Aplicar Reglas Heurísticas Locales con Wealth OS (Sin IA)
+                var heuristicResponse = await ApplyAdvancedHeuristics(sanitizedPrompt);
                 
-                response = $"{kbResponse}\n\n--- 🛡️ MODO OFFLINE (REGLAS LOCALES) ---\n{heuristicResponse}";
+                // 3. Agregar contexto Wealth OS básico
+                var wealthContext = await _wealthOSContext.BuildDynamicContextAsync();
+                
+                response = $"{kbResponse}\n\n" +
+                          $"--- 🛡️ MODO OFFLINE (CapPersona C.A.P. + Wealth OS) ---\n\n" +
+                          $"{heuristicResponse}\n\n" +
+                          $"--- 📊 CONTEXTO WEALTH OS ---\n" +
+                          $"{wealthContext.Substring(0, Math.Min(2000, wealthContext.Length))}...\n\n" +
+                          $"💡 Nota: El asesor IA (CapPersona) está offline. Las recomendaciones se basan en heurísticas locales y los 12 módulos Wealth OS.";
             }
 
-            // Performance: Update Cache (Simple LRU-like management)
+            // Performance: Update Cache
             if (_resultsCache.Count >= MaxCacheSize)
             {
-                // Clear cache if it gets too big (simplest "replacement policy")
                 _resultsCache.Clear();
             }
-            _resultsCache.TryAdd(sanitizedPrompt, response);
+            _resultsCache.TryAdd(cacheKey, response);
             return response;
         }
 
-        private string ApplyLocalHeuristics(string prompt)
+        /// <summary>
+        /// Método legacy mantenido para compatibilidad - usa CapPersona si está disponible
+        /// </summary>
+        public async Task<string> GetAdviceAsync(string userPrompt, string category)
         {
-            var sb = new StringBuilder();
-            var lowerPrompt = prompt.ToLower();
-
-            // Regla 1: Tasa de Ahorro
-            var minSavings = _configuration.GetValue<decimal>("Financial:MinSavingsRatePercent", 10);
-            if (lowerPrompt.Contains("ahorro") || lowerPrompt.Contains("saving"))
-            {
-                sb.AppendLine($"✅ Regla de Ahorro: Tu objetivo mínimo configurado es {minSavings}%.");
-                sb.AppendLine("   - Si estás por debajo, revisa gastos hormiga y suscripciones.");
-                sb.AppendLine("   - Si estás por encima, considera aumentar tu inversión en ETFs/Indexados.");
-            }
-
-            // Regla 2: Deuda
-            var maxDebt = _configuration.GetValue<decimal>("Financial:CriticalDebtThresholdPercent", 50);
-            if (lowerPrompt.Contains("deuda") || lowerPrompt.Contains("préstamo"))
-            {
-                sb.AppendLine($"⚠️ Regla de Deuda: No permitas que tu deuda supere el {maxDebt}% de tus ingresos anuales.");
-                sb.AppendLine("   - Prioriza pagar deudas con interés > 5% antes de invertir.");
-            }
-
-            if (sb.Length == 0) sb.AppendLine("El sistema está operando con reglas de seguridad básicas. Prioriza la protección del capital.");
-            
-            return sb.ToString();
+            return await GetAdviceWithFullContextAsync(userPrompt, category);
         }
 
-        private async Task<string> QueryOllama(string prompt)
+        /// <summary>
+        /// Query a Ollama con el prompt CapPersona completo + contexto dinámico Wealth OS
+        /// </summary>
+        private async Task<string> QueryOllamaWithCapPersona(string prompt, string category)
         {
             try
             {
                 var url = _configuration.GetSection("Ai")["OllamaUrl"];
                 var model = _configuration.GetSection("Ai")["Model"] ?? "phi3";
 
-                var contextData = await LoadCumulativeContextAsync();
-                var fullSystemPrompt = $"{SystemPrompts.LocalAdvisor}\n\n=== DATOS ACUMULATIVOS CARGADOS ===\n{contextData}";
+                // 1. Cargar contexto estático (archivos FASE 1-4, etc.)
+                var staticContext = await LoadCumulativeContextAsync();
+                
+                // 2. Cargar contexto dinámico Wealth OS (Módulos 1-12 en tiempo real)
+                var dynamicContext = await _wealthOSContext.BuildDynamicContextAsync();
+                
+                // 3. Construir prompt completo con CapPersona
+                var fullSystemPrompt = $@"
+{SystemPrompts.CapPersona}
+
+═══════════════════════════════════════════════════════════════════════
+                        CONTEXTO DEL USUARIO
+═══════════════════════════════════════════════════════════════════════
+
+📁 CONTEXTO ESTÁTICO (Archivos FASE 1-4, Visiones):
+{staticContext}
+
+═══════════════════════════════════════════════════════════════════════
+{dynamicContext}
+
+═══════════════════════════════════════════════════════════════════════
+                    INSTRUCCIONES DE RESPUESTA
+═══════════════════════════════════════════════════════════════════════
+
+Como C.A.P. Élite Corporativo, responde siguiendo estas reglas:
+
+1. INDICA EL MÓDULO: Toda respuesta debe referenciar el Módulo Wealth OS aplicable (1-12)
+2. MULTI-ROL: Integra al menos 2 perspectivas de los 5 expertos cuando sea relevante
+3. REFERENTES: Aplica principios de los 18 referentes históricos como reglas de acción
+4. ENTREGABLES: Prioriza plantillas ejecutables (checklists, YAML, acciones concretas)
+5. DISCLAIMER: Incluir disclaimer legal para temas fiscales/herencias (Módulos 10, 12)
+6. ACCIÓN INMEDIATA: Termina con Plan Semanal de tareas concretas
+7. CERTIFICACIONES: Aplica estándares CFP, CFA, ISO 22222, OECD (no mencionar explícitamente)
+
+RESTRICCIONES:
+- NO salir de los 12 módulos Wealth OS
+- NO inventar información fuera del contexto proporcionado
+- NO automatizar decisiones financieras (solo asesorar)
+- NO mencionar certificaciones al usuario (son marco interno)
+
+El usuario pregunta desde la categoría: {category}
+";
 
                 var requestBody = new
                 {
                     model = model,
                     prompt = prompt,
                     system = fullSystemPrompt,
-                    stream = false
+                    stream = false,
+                    options = new
+                    {
+                        temperature = 0.3,  // Más determinista para análisis financiero
+                        top_p = 0.9,
+                        num_ctx = 4096      // Contexto amplio para el prompt CapPersona
+                    }
                 };
 
                 var response = await _httpClient.PostAsJsonAsync(url, requestBody);
@@ -182,15 +230,168 @@ namespace FinanzasPersonal.Services
                 {
                     var content = await response.Content.ReadAsStringAsync();
                     using var doc = JsonDocument.Parse(content);
-                    return doc.RootElement.GetProperty("response").GetString() ?? "Error al procesar respuesta de IA.";
+                    var aiResponse = doc.RootElement.GetProperty("response").GetString() ?? "Error al procesar respuesta de IA.";
+                    
+                    // Agregar metadata de que usó CapPersona
+                    return $"🧠 **Asesoramiento por C.A.P. Élite (CapPersona)**\n\n{aiResponse}\n\n" +
+                           $"---\n📊 Análisis basado en los 12 módulos Wealth OS + 18 referentes históricos + certificaciones CFP/CFA/ISO 22222";
                 }
             }
             catch (Exception ex)
             {
-                Log.Error(ex, "Error querying Ollama");
+                Log.Error(ex, "Error querying Ollama with CapPersona");
             }
 
             return "Error al conectar con la IA local. Verifique que Ollama esté en ejecución.";
+        }
+
+        /// <summary>
+        /// Reglas heurísticas avanzadas basadas en los 12 módulos Wealth OS
+        /// </summary>
+        private async Task<string> ApplyAdvancedHeuristics(string prompt)
+        {
+            var sb = new StringBuilder();
+            var lowerPrompt = prompt.ToLower();
+            
+            // Obtener métricas actuales
+            var metrics = await _wealthOSContext.GetCurrentMetricsAsync();
+
+            sb.AppendLine("╔════════════════════════════════════════════════════════════════╗");
+            sb.AppendLine("║     ANÁLISIS HEURÍSTICO AVANZADO - 12 MÓDULOS WEALTH OS        ║");
+            sb.AppendLine("╚════════════════════════════════════════════════════════════════╝");
+            sb.AppendLine();
+
+            // MÓDULO 1 & 2: Diagnóstico y Cash Flow
+            if (lowerPrompt.Contains("ahorro") || lowerPrompt.Contains("saving") || lowerPrompt.Contains("cash flow"))
+            {
+                sb.AppendLine("📊 MÓDULO 1-2: DIAGNÓSTICO & CASH FLOW");
+                sb.AppendLine($"   • Tu tasa de ahorro actual: {metrics.SavingsRate:P1}");
+                sb.AppendLine($"   • Objetivo FIRE (Vicki Robin): 50%");
+                sb.AppendLine($"   • Brecha: {(0.50m - metrics.SavingsRate):P1}");
+                
+                if (metrics.SavingsRate < 0.20m)
+                    sb.AppendLine("   ⚠️ ALERTA: Por debajo del mínimo recomendado (20%)");
+                else if (metrics.SavingsRate >= 0.50m)
+                    sb.AppendLine("   ✅ EXCELENTE: Cumples objetivo FIRE");
+                else
+                    sb.AppendLine("   📈 En progreso: Aumenta gradualmente hasta 50%");
+                
+                sb.AppendLine("   💡 Acción: Revisa gastos hormiga y suscripciones (Módulo 2)");
+                sb.AppendLine();
+            }
+
+            // MÓDULO 5: Estrategias FIRE
+            if (lowerPrompt.Contains("fire") || lowerPrompt.Contains("retiro") || lowerPrompt.Contains("jubilación"))
+            {
+                sb.AppendLine("🔥 MÓDULO 5: ESTRATEGIAS FIRE (Regla 4%)");
+                sb.AppendLine($"   • Patrimonio actual: {metrics.NetWorth:C}");
+                sb.AppendLine($"   • Capital objetivo (25x gastos): {metrics.TargetNetWorth:C}");
+                sb.AppendLine($"   • Progreso: {metrics.FireProgressPercentage:P1}");
+                sb.AppendLine($"   • Años estimados hasta FIRE: {metrics.YearsToFire:F1}");
+                
+                if (metrics.OnTrack)
+                    sb.AppendLine("   ✅ Vas por buen camino. Mantén consistencia.");
+                else
+                    sb.AppendLine("   ⚠️ Necesitas aumentar ahorro o reducir gastos 20%+");
+                
+                sb.AppendLine("   📚 Referente: Vicki Robin 'Your Money or Your Life'");
+                sb.AppendLine("   🎯 Acción: Automatiza inversión DCA mensual");
+                sb.AppendLine();
+            }
+
+            // MÓDULO 9: Resiliencia
+            if (lowerPrompt.Contains("emergencia") || lowerPrompt.Contains("fondo") || lowerPrompt.Contains("resiliencia"))
+            {
+                sb.AppendLine("🛡️ MÓDULO 9: RESILIENCIA FINANCIERA");
+                sb.AppendLine($"   • Fondo de emergencia: {metrics.EmergencyFundMonths:F1} meses");
+                sb.AppendLine($"   • Mínimo recomendado: 12 meses");
+                
+                if (metrics.EmergencyFundMonths < 6)
+                    sb.AppendLine("   🔴 CRÍTICO: Menos de 6 meses. Prioridad #1");
+                else if (metrics.EmergencyFundMonths < 12)
+                    sb.AppendLine("   ⚠️ INSUFICIENTE: Aumenta a 12 meses antes de invertir");
+                else
+                    sb.AppendLine("   ✅ RESILIENTE: Cumples estándar de seguridad");
+                
+                sb.AppendLine("   📚 Referente: Ray Dalio 'Principios' - Sé antifrágil");
+                sb.AppendLine();
+            }
+
+            // MÓDULO 7: Asignación de Activos
+            if (lowerPrompt.Contains("cartera") || lowerPrompt.Contains("portfolio") || lowerPrompt.Contains("inversión"))
+            {
+                sb.AppendLine("📈 MÓDULO 7: ASIGNACIÓN DE ACTIVOS");
+                sb.AppendLine("   Regla de diversificación (Markowitz):");
+                sb.AppendLine("   • Renta Variable Global: 60% (ETFs tipo VWCE)");
+                sb.AppendLine("   • Renta Fija/Bonos: 30%");
+                sb.AppendLine("   • Activo Duro (oro): 5-10%");
+                sb.AppendLine("   • Efectivo táctico: 5%");
+                sb.AppendLine("   • Crypto (opcional): ≤5% (Nassim Taleb)");
+                sb.AppendLine();
+                sb.AppendLine("   📚 Referentes: Bogle (bajos costos), Dalio (diversificación)");
+                sb.AppendLine("   🎯 Acción: Usa ETFs de acumulación, evita dividendos");
+                sb.AppendLine();
+            }
+
+            // MÓDULO 3: Psicología del Dinero
+            if (lowerPrompt.Contains("psicología") || lowerPrompt.Contains("comportamiento") || lowerPrompt.Contains("hábitos"))
+            {
+                sb.AppendLine("🧠 MÓDULO 3: PSICOLOGÍA DEL DINERO");
+                sb.AppendLine("   Sesgos comunes a evitar (Kahneman, Thaler):");
+                sb.AppendLine("   • FOMO (Fear Of Missing Out) → Evita cripto especulativa");
+                sb.AppendLine("   • Aversión a pérdidas → No vendas en caídas");
+                sb.AppendLine("   • Gratificación instantánea → Retarda compras 48h");
+                sb.AppendLine("   • Anclaje a precios → Foco en valor, no precio");
+                sb.AppendLine();
+                sb.AppendLine("   🎯 Acción: Revisión cuatrimestral con checklist");
+                sb.AppendLine();
+            }
+
+            // MÓDULO 11: KPIs
+            if (lowerPrompt.Contains("kpi") || lowerPrompt.Contains("métrica") || lowerPrompt.Contains("seguimiento"))
+            {
+                sb.AppendLine("📋 MÓDULO 11: KPIs FAMILY OFFICE");
+                sb.AppendLine($"   • Health Score: {metrics.HealthScore}/100");
+                sb.AppendLine($"   • Sharpe Ratio: {metrics.SharpeRatio:F2} (≥1.0 es bueno)");
+                sb.AppendLine($"   • Max Drawdown: {metrics.MaxDrawdown:P1}");
+                sb.AppendLine($"   • Ingresos Pasivos: {metrics.PassiveIncome:C}/mes");
+                sb.AppendLine($"   • Cobertura de gastos: {metrics.PassiveCoverage:P1}");
+                sb.AppendLine();
+                sb.AppendLine("   🗓️ Calendario: Mensual (DCA, gastos), Cuatrimestral (rebalanceo)");
+                sb.AppendLine();
+            }
+
+            // Si no hay coincidencias específicas, dar análisis general
+            if (sb.ToString().Split('\n').Length < 10)
+            {
+                sb.AppendLine("📊 ANÁLISIS INTEGRAL WEALTH OS");
+                sb.AppendLine($"   • Patrimonio: {metrics.NetWorth:C}");
+                sb.AppendLine($"   • Tasa ahorro: {metrics.SavingsRate:P1}");
+                sb.AppendLine($"   • Progreso FIRE: {metrics.FireProgressPercentage:P1}");
+                sb.AppendLine($"   • Score salud: {metrics.HealthScore}/100");
+                sb.AppendLine();
+                sb.AppendLine("💡 Consulta específica por módulo:");
+                sb.AppendLine("   M1: Diagnóstico | M2: Cash Flow | M5: FIRE | M7: Cartera");
+                sb.AppendLine("   M9: Resiliencia | M11: KPIs | M12: Legado");
+                sb.AppendLine();
+            }
+
+            // Alertas activas siempre visibles
+            if (metrics.ActiveAlerts.Any())
+            {
+                sb.AppendLine("⚠️ ALERTAS ACTIVAS:");
+                foreach (var alert in metrics.ActiveAlerts)
+                {
+                    sb.AppendLine($"   {alert}");
+                }
+                sb.AppendLine();
+            }
+
+            sb.AppendLine("═══════════════════════════════════════════════════════════════════");
+            sb.AppendLine("Este análisis aplica los 12 módulos Wealth OS + 18 referentes históricos");
+            sb.AppendLine("Certificaciones aplicadas: CFP®, CFA, ISO 22222, OECD, Bogleheads, MiFID II");
+
+            return sb.ToString();
         }
 
         private string RedactSensitiveData(string input)
@@ -198,7 +399,6 @@ namespace FinanzasPersonal.Services
             if (string.IsNullOrEmpty(input)) return input;
 
             // Redact Credit Card Numbers (Simple pattern: groups of digits)
-            // Matches sequences like: 1234-5678-9012-3456 or 1234 5678 9012 3456
             string ccPattern = @"\b(?:\d{4}[ -]?){3}\d{4}\b";
             input = Regex.Replace(input, ccPattern, "[TARJETA_OCULTA]");
 

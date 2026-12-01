@@ -123,28 +123,32 @@ namespace FinanzasPersonal.Views.Components
     }
 
     /// <summary>
-    /// Toast notification manager for showing notifications in a container
+    /// F-04: Toast notification manager for showing notifications in a container
+    /// - Stack limited to 3 notifications
+    /// - Auto-close after 3 seconds
+    /// - Click to close immediately
     /// </summary>
     public static class ToastManager
     {
         private static Panel? _container;
+        private const int MaxStackSize = 3;
 
         public static void Initialize(Panel container)
         {
             _container = container;
         }
 
-        public static void ShowSuccess(string title, string message, int duration = 4)
+        public static void ShowSuccess(string title, string message, int duration = 3)
         {
             ShowToast(title, message, ToastNotification.ToastType.Success, duration);
         }
 
-        public static void ShowError(string title, string message, int duration = 5)
+        public static void ShowError(string title, string message, int duration = 3)
         {
             ShowToast(title, message, ToastNotification.ToastType.Error, duration);
         }
 
-        public static void ShowWarning(string title, string message, int duration = 4)
+        public static void ShowWarning(string title, string message, int duration = 3)
         {
             ShowToast(title, message, ToastNotification.ToastType.Warning, duration);
         }
@@ -161,8 +165,22 @@ namespace FinanzasPersonal.Views.Components
                 throw new InvalidOperationException("ToastManager not initialized. Call Initialize() first.");
             }
 
+            // F-04: Stack limit - Remove oldest if at max capacity
+            while (_container.Children.Count >= MaxStackSize)
+            {
+                if (_container.Children[0] is ToastNotification oldestToast)
+                {
+                    oldestToast.Hide();
+                }
+                else
+                {
+                    _container.Children.RemoveAt(0);
+                }
+            }
+
             var toast = new ToastNotification();
-            _container.Children.Add(toast);
+            // Insert at top (index 0) so newest appears first
+            _container.Children.Insert(0, toast);
             toast.Show(title, message, type, duration);
         }
     }

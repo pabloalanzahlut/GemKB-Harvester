@@ -1,0 +1,67 @@
+<UserControl x:Class="FinanzasPersonal.Views.Components.ModuleStatusIndicator"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:local="clr-namespace:FinanzasPersonal"
+             xmlns:vm="clr-namespace:FinanzasPersonal.ViewModels"
+             mc:Ignorable="d" 
+             d:DesignHeight="80" d:DesignWidth="600">
+    <UserControl.Resources>
+        <Style x:Key="ModuleButtonStyle" TargetType="Button">
+            <Setter Property="Padding" Value="8,4"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="FontSize" Value="11"/>
+        </Style>
+        <Style x:Key="CompletedModuleStyle" TargetType="Button" BasedOn="{StaticResource ModuleButtonStyle}">
+            <Setter Property="Background" Value="{DynamicResource SuccessLightBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource SuccessBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource SuccessBrush}"/>
+        </Style>
+        <Style x:Key="PendingModuleStyle" TargetType="Button" BasedOn="{StaticResource ModuleButtonStyle}">
+            <Setter Property="Background" Value="{DynamicResource WarningLightBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource WarningBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource WarningBrush}"/>
+        </Style>
+        <Style x:Key="BlockedModuleStyle" TargetType="Button" BasedOn="{StaticResource ModuleButtonStyle}">
+            <Setter Property="Background" Value="{DynamicResource DisabledBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource DisabledBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource DisabledTextBrush}"/>
+            <Setter Property="IsEnabled" Value="False"/>
+        </Style>
+        <Style x:Key="InProgressModuleStyle" TargetType="Button" BasedOn="{StaticResource ModuleButtonStyle}">
+            <Setter Property="Background" Value="{DynamicResource InfoLightBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource InfoBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource InfoBrush}"/>
+        </Style>
+    </UserControl.Resources>
+    <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="8" Padding="12">
+        <StackPanel>
+            <TextBlock Text="{Binding GetModuleProgressText, Mode=OneWay}" 
+                       FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource PrimaryTextBrush}" Margin="0,0,0,8"/>
+            <ItemsControl ItemsSource="{Binding ModuleStatuses}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <WrapPanel Orientation="Horizontal" HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="[&#9109;] Pending" 
+                                Margin="2,2" Padding="6,4" FontSize="10"
+                                Style="{StaticResource PendingModuleStyle}"
+                                Click="Module_Click"
+                                Tag="{Binding ModuleIndex}">
+                            <Button.ToolTip>
+                                <StackPanel>
+                                    <TextBlock FontWeight="Bold" Text="{Binding ModuleName}"/>
+                                    <TextBlock Text="{Binding Description}"/>
+                                </StackPanel>
+                            </Button.ToolTip>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+    </Border>
+</UserControl>

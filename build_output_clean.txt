@@ -1,9 +1,0 @@
-  Determinando los proyectos que se van a restaurar...
-  Todos los proyectos est├ín actualizados para la restauraci├│n.
-  FinanzasPersonal -> C:\Users\Alan\source\repos\GemKB Harvester\bin\Debug\net9.0-windows10.0.19041.0\win-x64\FinanzasPersonal.dll
-
-Compilaci├│n correcta.
-    0 Advertencia(s)
-    0 Errores
-
-Tiempo transcurrido 00:00:00.72

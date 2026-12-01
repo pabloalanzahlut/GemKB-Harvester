@@ -1,0 +1,139 @@
+<UserControl x:Class="FinanzasPersonal.Views.Components.QuickActionsPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             mc:Ignorable="d" 
+             d:DesignHeight="80" d:DesignWidth="1000">
+
+    <UserControl.Resources>
+        <Style x:Key="QuickActionButton" TargetType="Button">
+            <Setter Property="Background" Value="#2D2D44"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="16,12"/>
+            <Setter Property="Margin" Value="0,0,10,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" 
+                                CornerRadius="8"
+                                Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#3D3D54"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter Property="Background" Value="#4D4D64"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        
+        <Style x:Key="IconText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+        
+        <Style x:Key="ButtonText" TargetType="TextBlock">
+            <Setter Property="FontSize" Value="11"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        
+        <!-- Add Transaction -->
+        <Button Style="{StaticResource QuickActionButton}" 
+                Command="{Binding NewTransactionCommand}"
+                ToolTipService.ShowOnDisabled="True">
+            <ToolTipService.ToolTip>
+                <ToolTip Content="Agregar nueva transacción" Style="{DynamicResource CustomTooltip}"/>
+            </ToolTipService.ToolTip>
+            <StackPanel>
+                <TextBlock Style="{StaticResource IconText}" Text="➕"/>
+                <TextBlock Style="{StaticResource ButtonText}" Text="Transacción"/>
+            </StackPanel>
+        </Button>
+        
+        <!-- Import CSV -->
+        <Button Style="{StaticResource QuickActionButton}" 
+                Command="{Binding ImportCsvCommand}"
+                ToolTipService.ShowOnDisabled="True">
+            <ToolTipService.ToolTip>
+                <ToolTip Content="Importar datos desde archivo CSV" Style="{DynamicResource CustomTooltip}"/>
+            </ToolTipService.ToolTip>
+            <StackPanel>
+                <TextBlock Style="{StaticResource IconText}">
+                    <TextBlock.Text>
+                        <Binding Source="📥"/>
+                    </TextBlock.Text>
+                </TextBlock>
+                <TextBlock Style="{StaticResource ButtonText}" Text="Importar CSV"/>
+            </StackPanel>
+        </Button>
+        
+        <!-- Export Data -->
+        <Button Style="{StaticResource QuickActionButton}" 
+                Command="{Binding ExportDataCommand}"
+                ToolTipService.ShowOnDisabled="True">
+            <ToolTipService.ToolTip>
+                <ToolTip Content="Exportar todos los datos a CSV o JSON" Style="{DynamicResource CustomTooltip}"/>
+            </ToolTipService.ToolTip>
+            <StackPanel>
+                <TextBlock Style="{StaticResource IconText}">
+                    <TextBlock.Text>
+                        <Binding Source="📤"/>
+                    </TextBlock.Text>
+                </TextBlock>
+                <TextBlock Style="{StaticResource ButtonText}" Text="Exportar"/>
+            </StackPanel>
+        </Button>
+        
+        <!-- View Report -->
+        <Button Style="{StaticResource QuickActionButton}" 
+                Command="{Binding ViewReportCommand}"
+                ToolTipService.ShowOnDisabled="True">
+            <ToolTipService.ToolTip>
+                <ToolTip Content="Ver reporte financiero local" Style="{DynamicResource CustomTooltip}"/>
+            </ToolTipService.ToolTip>
+            <StackPanel>
+                <TextBlock Style="{StaticResource IconText}" Text="📊"/>
+                <TextBlock Style="{StaticResource ButtonText}" Text="Reporte"/>
+            </StackPanel>
+        </Button>
+        
+        <!-- Settings -->
+        <Button Style="{StaticResource QuickActionButton}" 
+                Command="{Binding OpenSettingsCommand}"
+                ToolTipService.ShowOnDisabled="True">
+            <ToolTipService.ToolTip>
+                <ToolTip Content="Configuración de la aplicación" Style="{DynamicResource CustomTooltip}"/>
+            </ToolTipService.ToolTip>
+            <StackPanel>
+                <TextBlock Style="{StaticResource IconText}" Text="⚙️"/>
+                <TextBlock Style="{StaticResource ButtonText}" Text="Ajustes"/>
+            </StackPanel>
+        </Button>
+        
+        <!-- Help -->
+        <Button Style="{StaticResource QuickActionButton}" 
+                Command="{Binding OpenHelpCommand}"
+                ToolTipService.ShowOnDisabled="True">
+            <ToolTipService.ToolTip>
+                <ToolTip Content="Ayuda y documentación" Style="{DynamicResource CustomTooltip}"/>
+            </ToolTipService.ToolTip>
+            <StackPanel>
+                <TextBlock Style="{StaticResource IconText}" Text="❓"/>
+                <TextBlock Style="{StaticResource ButtonText}" Text="Ayuda"/>
+            </StackPanel>
+        </Button>
+        
+    </StackPanel>
+</UserControl>

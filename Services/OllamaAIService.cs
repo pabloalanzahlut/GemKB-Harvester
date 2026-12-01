@@ -135,6 +135,24 @@ namespace FinanzasPersonal.Services
             return "Uncategorized (Ollama Offline)";
         }
 
+        /// <summary>
+        /// Static helper to check if Ollama is running using default localhost URL
+        /// </summary>
+        public static async Task<bool> CheckOllamaRunningAsync(string baseUrl = "http://localhost:11434")
+        {
+            try
+            {
+                using var client = new HttpClient();
+                client.Timeout = TimeSpan.FromSeconds(5);
+                var response = await client.GetAsync($"{baseUrl}/api/tags");
+                return response.IsSuccessStatusCode;
+            }
+            catch
+            {
+                return false;
+            }
+        }
+
         private class OllamaResponse
         {
             public string model { get; set; } = string.Empty;

@@ -12,7 +12,7 @@ Write-Host "🔍 INICIANDO VALIDACIÓN DE ENTORNO: $projectName" -ForegroundColo
 Write-Host "===============================================" -ForegroundColor Cyan
 
 # 1. Verificar Estructura de Carpetas
-$folders = @("logs", "context", "backups", "data", "knowledge", "knowledge\negocios", "knowledge\inversiones", "knowledge\finanzas")
+$folders = @("logs", "context", "backups", "data", "Services", "knowledge", "knowledge\negocios", "knowledge\inversiones", "knowledge\finanzas")
 foreach ($folder in $folders) {
     $path = Join-Path $appPath $folder
     if (Test-Path $path) {
@@ -39,6 +39,17 @@ foreach ($file in $requiredContextFiles) {
     }
 }
 
+# 1.2 Verificar Documentación
+Write-Host "--- Verificando Documentación ---" -ForegroundColor Gray
+$docs = @("MANUAL_USUARIO.md", "DOCUMENTACION_TECNICA.md")
+foreach ($doc in $docs) {
+    if (Test-Path (Join-Path $appPath $doc)) {
+        Write-Host "[OK] Documentación encontrada: $doc" -ForegroundColor Green
+    } else {
+        Write-Host "[WARN] Falta documentación: $doc" -ForegroundColor Yellow
+    }
+}
+
 # 2. Verificar Ejecutable
 # Busca en la ruta de salida estándar de .NET (Búsqueda recursiva para soportar net9.0-windows10.x)
 $binPath = Join-Path $appPath "bin\Debug"
@@ -59,6 +70,7 @@ else {
         Write-Host "[OK] Compilación exitosa. Ejecutable encontrado." -ForegroundColor Green
     } else {
         Write-Host "[FATAL] La compilación falló o no generó el ejecutable." -ForegroundColor Red
+        exit 1
     }
 }
 
@@ -150,3 +162,4 @@ Write-Host "[OK] Evento registrado en audit.log." -ForegroundColor Green
 Write-Host "===============================================" -ForegroundColor Cyan
 Write-Host "✅ VALIDACIÓN COMPLETADA: EL SISTEMA ES ROBUSTO" -ForegroundColor Cyan
 Write-Host "===============================================" -ForegroundColor Cyan
+exit 0

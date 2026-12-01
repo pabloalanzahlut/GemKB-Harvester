@@ -1,8 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using FinanzasPersonal.Core.Interfaces;
+using FinanzasPersonal.Models;
+using FinanzasPersonal.Interfaces;
 
 namespace FinanzasPersonal.Services
 {
@@ -15,53 +15,24 @@ namespace FinanzasPersonal.Services
             _dataService = dataService;
         }
 
-        public async Task<decimal> CalculateSavingsRateAsync()
+        public async Task<FinancialSummary> GetSummaryAsync()
         {
-            var txs = await _dataService.GetAllTransactionsAsync();
-            var income = txs.Where(t => t.Amount > 0).Sum(t => t.Amount);
-            var expenses = txs.Where(t => t.Amount < 0).Sum(t => Math.Abs(t.Amount));
+            var transactions = await _dataService.GetAllTransactionsAsync();
 
-            if (income == 0) return 0;
-            return ((income - expenses) / income) * 100;
-        }
+            var income = transactions.Where(t => t.Type == TransactionType.Ingreso).Sum(t => t.Amount);
+            var expenses = transactions.Where(t => t.Type == TransactionType.Gasto).Sum(t => t.Amount);
+            var netSavings = income - expenses;
+            var savingsRate = income > 0 ? netSavings / income : 0;
 
-        public async Task<int> CalculateFinancialHealthScoreAsync()
-        {
-            var rate = await CalculateSavingsRateAsync();
-            // Heurística simple de BI: 0-100
-            // Tasa de ahorro > 20% -> +40 pts
-            // Tasa de ahorro > 50% -> +30 pts
-            // Balance positivo -> +30 pts
-            
-            int score = 0;
-            if (rate > 0) score += 30;
-            if (rate > 10) score += 20;
-            if (rate > 20) score += 20;
-            if (rate > 50) score += 30;
-            
-            return Math.Min(100, score);
-        }
-
-        public async Task<IEnumerable<KeyValuePair<string, decimal>>> GetTopExpenseCategoriesAsync(int count = 5)
-        {
-            var txs = await _dataService.GetAllTransactionsAsync();
-            return txs.Where(t => t.Amount < 0)
-                      .GroupBy(t => t.Category)
-                      .Select(g => new KeyValuePair<string, decimal>(g.Key, g.Sum(t => Math.Abs(t.Amount))))
-                      .OrderByDescending(kv => kv.Value)
-                      .Take(count);
-        }
-
-        public async Task<Dictionary<string, int>> GetSystemUsageStatsAsync()
-        {
-            var txCount = await _dataService.GetTotalCountAsync();
-            var files = await _dataService.GetAllContextFilesAsync();
-            
-            return new Dictionary<string, int>
+            return new FinancialSummary
             {
-                { "Total Transactions", txCount },
-                { "Context Files", (files as IEnumerable<object>)?.Count() ?? 0 },
-                { "Knowledge Base Entries", 0 } // Placeholder para futura implementación
+                TotalIncome = income,
+                TotalExpenses = expenses,
+                NetSavings = netSavings,
+                SavingsRate = savingsRate,
+                CashFlow = netSavings,
+                DebtToEquityRatio = 0.0m, // Pendiente de implementar servicio de Activos/Pasivos
+                HealthScore = savingsRate > 0.2m ? 85 : 60 // Lógica simplificada de ejemplo
             };
         }
     }

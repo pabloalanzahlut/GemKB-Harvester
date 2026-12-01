@@ -6,63 +6,119 @@ using FinanzasPersonal.Core.Interfaces;
 
 namespace FinanzasPersonal.Services
 {
-
+    /// <summary>
+    /// Servicio de encriptación AES-256-GCM para almacenamiento seguro de API keys.
+    /// Proporciona cifrado autenticado con datos asociados (AEAD).
+    /// </summary>
+    /// <remarks>
+    /// Utiliza el algoritmo AES en modo GCM que proporciona tanto confidencialidad como autenticación.
+    /// El formato de salida es: [Nonce 12 bytes] + [Texto cifrado] + [Tag 16 bytes].
+    /// </remarks>
     public class EncryptionService : IEncryptionService
     {
         private readonly byte[] _key;
-        private readonly byte[] _iv;
+        private const int NonceSize = 12; // 96 bits para GCM
+        private const int TagSize = 16;   // 128 bits para GCM
 
+        /// <summary>
+        /// Inicializa una nueva instancia del servicio de encriptación.
+        /// </summary>
+        /// <param name="secret">Secreto base para derivar la clave de encriptación.</param>
+        /// <exception cref="ArgumentException">Se lanza cuando secret es null o vacío.</exception>
         public EncryptionService(string secret)
         {
+            if (string.IsNullOrEmpty(secret))
+                throw new ArgumentException("Secret cannot be null or empty", nameof(secret));
+                
+            // Derive a 256-bit key from the secret using SHA256
             using var sha256 = SHA256.Create();
             _key = sha256.ComputeHash(Encoding.UTF8.GetBytes(secret));
-            
-            _iv = new byte[16];
-            Array.Copy(_key, 0, _iv, 0, 16);
         }
 
+        /// <summary>
+        /// Encrypts plaintext using AES-256-GCM
+        /// Format: [Nonce (12 bytes)] + [Ciphertext] + [Tag (16 bytes)]
+        /// </summary>
         public string Encrypt(string plainText)
         {
             if (string.IsNullOrEmpty(plainText)) return string.Empty;
 
-            using var aes = Aes.Create();
-            aes.Key = _key;
-            aes.IV = _iv;
+            // Generate random nonce
+            byte[] nonce = new byte[NonceSize];
+            RandomNumberGenerator.Fill(nonce);
 
-            using var encryptor = aes.CreateEncryptor(aes.Key, aes.IV);
-            using var ms = new MemoryStream();
-            using (var cs = new CryptoStream(ms, encryptor, CryptoStreamMode.Write))
+            byte[] plainBytes = Encoding.UTF8.GetBytes(plainText);
+            byte[] cipherBytes = new byte[plainBytes.Length];
+            byte[] tag = new byte[TagSize];
+
+            // Perform AES-256-GCM encryption
+            using (var aes = new AesGcm(_key, TagSize))
             {
-                using (var sw = new StreamWriter(cs))
-                {
-                    sw.Write(plainText);
-                }
+                aes.Encrypt(nonce, plainBytes, cipherBytes, tag);
             }
 
-            return Convert.ToBase64String(ms.ToArray());
+            // Combine: nonce + ciphertext + tag
+            byte[] result = new byte[NonceSize + cipherBytes.Length + TagSize];
+            Buffer.BlockCopy(nonce, 0, result, 0, NonceSize);
+            Buffer.BlockCopy(cipherBytes, 0, result, NonceSize, cipherBytes.Length);
+            Buffer.BlockCopy(tag, 0, result, NonceSize + cipherBytes.Length, TagSize);
+
+            return Convert.ToBase64String(result);
         }
 
+        /// <summary>
+        /// Decrypts ciphertext using AES-256-GCM
+        /// </summary>
         public string Decrypt(string cipherText)
         {
             if (string.IsNullOrEmpty(cipherText)) return string.Empty;
 
             try
             {
-                using var aes = Aes.Create();
-                aes.Key = _key;
-                aes.IV = _iv;
+                byte[] cipherBytes = Convert.FromBase64String(cipherText);
 
-                using var decryptor = aes.CreateDecryptor(aes.Key, aes.IV);
-                using var ms = new MemoryStream(Convert.FromBase64String(cipherText));
-                using var cs = new CryptoStream(ms, decryptor, CryptoStreamMode.Read);
-                using var sr = new StreamReader(cs);
-                
-                return sr.ReadToEnd();
+                // Validate minimum size
+                if (cipherBytes.Length < NonceSize + TagSize)
+                    return "Error: Invalid ciphertext";
+
+                // Extract components
+                byte[] nonce = new byte[NonceSize];
+                byte[] tag = new byte[TagSize];
+                int cipherLength = cipherBytes.Length - NonceSize - TagSize;
+                byte[] cipher = new byte[cipherLength];
+
+                Buffer.BlockCopy(cipherBytes, 0, nonce, 0, NonceSize);
+                Buffer.BlockCopy(cipherBytes, NonceSize, cipher, 0, cipherLength);
+                Buffer.BlockCopy(cipherBytes, NonceSize + cipherLength, tag, 0, TagSize);
+
+                byte[] plainBytes = new byte[cipherLength];
+
+                // Perform AES-256-GCM decryption
+                using (var aes = new AesGcm(_key, TagSize))
+                {
+                    aes.Decrypt(nonce, cipher, tag, plainBytes);
+                }
+
+                return Encoding.UTF8.GetString(plainBytes);
+            }
+            catch (CryptographicException)
+            {
+                return "Error: Decryption failed - data may be tampered";
             }
             catch
             {
-                return "Error: Decryption failed";
+                return "Error: Invalid ciphertext format";
             }
+        }
+
+        /// <summary>
+        /// Securely generates a random encryption key
+        /// </summary>
+        public static string GenerateSecureKey()
+        {
+            byte[] key = new byte[32]; // 256 bits
+            RandomNumberGenerator.Fill(key);
+            return Convert.ToBase64String(key);
         }
     }
 }

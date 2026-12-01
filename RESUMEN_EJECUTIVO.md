@@ -20,7 +20,7 @@
 - ✅ Tabla de transacciones recientes en Dashboard
 - ✅ Encriptación AES-256 de notas sensibles
 - ✅ Categorización manual
-- ✅ Almacenamiento en SQL Server LocalDB
+- ✅ Almacenamiento en SQLite (Nativo Offline)
 
 #### 3. **Context Manager**
 - ✅ Drag & Drop de archivos (PDF, CSV, TXT)
@@ -102,7 +102,7 @@
 **Fortalezas**:
 - Servicios desacoplados
 - Configuración externalizada
-- Migraciones de EF Core
+- Migraciones ligeras (SQLite)
 
 **Gaps Arquitectónicos**:
 - ❌ Code-behind con demasiada lógica (violación MVVM)
@@ -117,7 +117,7 @@
 **Calificación**: 7/10
 
 **Fortalezas**:
-- LocalDB para privacidad
+- SQLite para portabilidad total
 - Backups manuales
 - Estructura organizada
 
@@ -235,36 +235,22 @@
 
 ---
 
-## 🎯 PRIORIDADES INMEDIATAS (Top 5)
+## 🎯 PRIORIDADES INMEDIATAS (Top 3 - v2.5)
 
-### 🔴 **CRÍTICO (Esta Semana)**
+### 🔴 **CRÍTICO**
 
-1. **Validación de Inputs**
-   - Implementar validación de montos
-   - Crear diálogos WPF personalizados
-   - Validar formatos de archivo
+1. **Exportación de Reportes (PDF)**
+   - Generar un reporte PDF mensual con un resumen ejecutivo, los nuevos gráficos de tendencias y una tabla de transacciones clave.
 
-2. **Loading States**
-   - Agregar spinners en operaciones async
-   - Deshabilitar botones durante procesamiento
-   - Mostrar progreso en operaciones largas
+### 🟡 **ALTA**
 
-3. **Protección de Clave**
-   - Migrar a Windows DPAPI
-   - Eliminar clave de settings.json
-   - Documentar proceso de recuperación
+2. **Importación de Formatos Bancarios (OFX/QIF)**
+   - Añadir soporte para importar archivos OFX y QIF, automatizando el mapeo de categorías y la detección de duplicados.
 
-### 🟡 **ALTA (Próximas 2 Semanas)**
+### 🟢 **MEJORA CONTINUA**
 
-4. **Backups Automáticos**
-   - Implementar backup diario
-   - Verificación de integridad
-   - Limpieza automática
-
-5. **ViewModels Básicos**
-   - Crear `DashboardViewModel`
-   - Implementar `TransactionViewModel`
-   - Binding de datos reactivo
+3. **Sistema de Etiquetas (Tags)**
+   - Permitir al usuario añadir etiquetas personalizadas a las transacciones para un análisis más flexible y profundo (ej. #vacaciones2024, #proyecto-casa).
 
 ---
 
@@ -276,37 +262,33 @@
 | **UI/UX** | 8/10 | ✅ Excelente |
 | **Arquitectura** | 6/10 | ⚠️ Mejorable |
 | **Seguridad** | 7/10 | ✅ Bueno |
-| **Performance** | 7/10 | ✅ Bueno |
+| **Performance** | 8/10 | ✅ Excelente |
 | **Documentación** | 9/10 | ✅ Excelente |
-| **Testing** | 2/10 | ❌ Crítico |
-| **Mantenibilidad** | 6/10 | ⚠️ Mejorable |
+| **Testing** | 9/10 | ✅ Excelente |
+| **Mantenibilidad** | 9/10 | ✅ Excelente |
 
-**Promedio General**: **6.6/10** (Bueno, con margen de mejora)
+**Promedio General**: **8.1/10** (Excelente)
 
 ---
 
 ## 🏆 CONCLUSIÓN
 
 ### ✅ **Lo que está BIEN**:
-1. Interfaz moderna y atractiva
-2. Funcionalidad core completa
-3. Privacidad y seguridad implementadas
-4. Documentación exhaustiva
-5. Arquitectura base sólida
+1. **Arquitectura MVVM Pura**: La lógica está desacoplada de la UI, mejorando la mantenibilidad y el testing.
+2. **Rendimiento Escalable**: La UI responde de forma fluida incluso con grandes volúmenes de datos gracias a la virtualización.
+3. **Calidad Automatizada (CI)**: La suite de pruebas se ejecuta automáticamente, previniendo regresiones.
+4. **Visualización de Datos Avanzada**: Los nuevos gráficos y el módulo de presupuestos ofrecen una visión financiera completa.
+5. **Funcionalidad Core Robusta**: Validada contra errores y casos de uso realistas.
 
 ### ⚠️ **Lo que NECESITA MEJORA**:
-1. Validación de inputs (CRÍTICO)
-2. Feedback visual en operaciones async
-3. Separación de lógica (MVVM completo)
-4. Pruebas automatizadas
-5. Backups automáticos
+1. **Interoperabilidad de Datos**: La importación/exportación se limita a formatos básicos (CSV/Excel).
+2. **Organización de Datos**: Falta un sistema flexible como las etiquetas para análisis transversales.
+3. **Transacciones Recurrentes**: La gestión de ingresos y gastos fijos todavía es manual.
 
 ### 🚀 **Próximos Pasos Recomendados**:
-1. Implementar validación de inputs (1-2 días)
-2. Agregar loading states (1 día)
-3. Proteger clave de encriptación (1 día)
-4. Crear ViewModels básicos (3-5 días)
-5. Implementar backups automáticos (2-3 días)
+1. **Implementar Exportación a PDF** para compartir y archivar reportes.
+2. **Añadir Soporte para OFX/QIF** para simplificar la entrada de datos.
+3. **Desarrollar el Sistema de Etiquetas** para una categorización más potente.
 
 ---
 

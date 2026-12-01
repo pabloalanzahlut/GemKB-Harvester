@@ -2,60 +2,127 @@
 
   <PropertyGroup>
     <OutputType>WinExe</OutputType>
-    <TargetFramework>net8.0-windows</TargetFramework>
+    <TargetFramework>net9.0-windows10.0.19041.0</TargetFramework>
     <RootNamespace>FinanzasPersonal</RootNamespace>
     <Nullable>enable</Nullable>
     <UseWPF>true</UseWPF>
     <ImplicitUsings>enable</ImplicitUsings>
-    <PreBuildEvent></PreBuildEvent>
+    <AssemblyVersion>2.1.0.0</AssemblyVersion>
+    <FileVersion>2.1.0.0</FileVersion>
+    <Version>2.1.0</Version>
+    <PublishTrimmed>false</PublishTrimmed>
+    <EnableDefaultPageItems>false</EnableDefaultPageItems>
+    <EnableDefaultItems>false</EnableDefaultItems>
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="Legacy_v1\**" />
-    <EmbeddedResource Remove="Legacy_v1\**" />
-    <None Remove="Legacy_v1\**" />
-    <Page Remove="Legacy_v1\**" />
-    <Compile Remove="Tests\**" />
-    <Compile Remove="Services\*Tests.cs" />
-    <Compile Remove="MainWindow.xaml.cs" />
-    <Page Remove="MainWindow.xaml" />
-    <Compile Remove="Program.cs" />
-    <Compile Remove="TranscriptionProcessor.cs" />
-    <Compile Remove="Views\YouTubeTranscriptionView.xaml.cs" />
-    <Page Remove="Views\YouTubeTranscriptionView.xaml" />
-    <Compile Remove="Services\FinancialDataService.cs" />
-    <Compile Remove="Services\FinancialAdvisor.cs" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="CommunityToolkit.Mvvm" Version="8.2.2" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.10" />
-    <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="8.0.10">
-      <PrivateAssets>all</PrivateAssets>
-      <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>
-    </PackageReference>
+    <PackageReference Include="Dapper" Version="2.1.66" />
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.8" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="9.0.0" />
     <PackageReference Include="Microsoft.Extensions.Hosting" Version="9.0.0" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection" Version="9.0.0" />
     <PackageReference Include="Microsoft.Extensions.Configuration.Json" Version="9.0.0" />
-    <PackageReference Include="Serilog" Version="3.1.1" />
+    <PackageReference Include="Microsoft.Extensions.Logging" Version="9.0.0" />
+    <PackageReference Include="Microsoft.Extensions.Logging.Abstractions" Version="9.0.0" />
+    <PackageReference Include="Serilog" Version="4.0.2" />
     <PackageReference Include="Serilog.Extensions.Hosting" Version="8.0.0" />
-    <PackageReference Include="Serilog.Sinks.Console" Version="5.0.1" />
-    <PackageReference Include="Serilog.Sinks.File" Version="5.0.0" />
-    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="8.0.0" />
+    <PackageReference Include="Serilog.Sinks.Console" Version="6.0.0" />
+    <PackageReference Include="Serilog.Sinks.File" Version="6.0.0" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" Version="9.0.0" />
     <PackageReference Include="System.Data.SqlClient" Version="4.8.6" />
     <PackageReference Include="System.Data.SQLite" Version="1.0.118" />
     <PackageReference Include="System.Data.SQLite.Core" Version="1.0.118" />
     <PackageReference Include="EPPlus" Version="7.2.1" />
     <PackageReference Include="LiveChartsCore.SkiaSharpView.WPF" Version="2.0.0-rc2" />
-    <PackageReference Include="ClosedXML" Version="0.102.1" />
-    <PackageReference Include="iText7" Version="8.0.2" />
+    <PackageReference Include="ClosedXML" Version="0.102.2" />
+    <PackageReference Include="iText7" Version="8.0.5" />
+    <PackageReference Include="Otp.NET" Version="1.4.0" />
   </ItemGroup>
 
   <ItemGroup>
     <None Update="settings.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </None>
+  </ItemGroup>
+
+  <!-- Excluir todo de la raíz y subcarpetas problemáticas -->
+  <ItemGroup>
+    <Compile Remove="**\*.cs" />
+  </ItemGroup>
+
+  <!-- Incluir solo archivos esenciales -->
+  <ItemGroup>
+    <Compile Include="App.xaml.cs" />
+    <Compile Include="MainWindow.xaml.cs" />
+    <Compile Include="Services\ChartService.cs" />
+    <Compile Include="Services\ExcelService.cs" />
+    <Compile Include="Services\AnalyticsService.cs" />
+    <Compile Include="Services\FinancialDataService.cs" />
+    <Compile Include="Services\CategoryService.cs" />
+    <Compile Include="Services\TransactionService.cs" />
+    <Compile Include="Services\ExcelImporter.cs" />
+    <Compile Include="Services\BackupService.cs" />
+    <Compile Include="Services\DuplicateDetectionService.cs" />
+    <Compile Include="Services\FinancialEngine.cs" />
+    <Compile Include="Services\SystemMonitorService.cs" />
+    <Compile Include="Views\Dialogs\AddTransactionDialog.xaml.cs" />
+    <!-- ViewModels for Interface Components -->
+    <Compile Include="ViewModels\BaseViewModel.cs" />
+    <Compile Include="ViewModels\BreadcrumbNavigationViewModel.cs" />
+    <Compile Include="ViewModels\TopActionBarViewModel.cs" />
+    <Compile Include="ViewModels\ModuleStatusIndicatorViewModel.cs" />
+    <Compile Include="ViewModels\EmptyStateViewModel.cs" />
+    <Compile Include="ViewModels\EducationalTooltipViewModel.cs" />
+    <Compile Include="ViewModels\DashboardSummaryPanelViewModel.cs" />
+    <Compile Include="ViewModels\FinancialGoalWidgetViewModel.cs" />
+    <Compile Include="ViewModels\NotificationPanelViewModel.cs" />
+    <!-- Interface Components -->
+    <Compile Include="Views\Components\BreadcrumbNavigation.xaml.cs" />
+    <Compile Include="Views\Components\TopActionBar.xaml.cs" />
+    <Compile Include="Views\Components\ModuleStatusIndicator.xaml.cs" />
+    <Compile Include="Views\Components\EmptyStatePlaceholder.xaml.cs" />
+    <Compile Include="Views\Components\EducationalTooltip.xaml.cs" />
+    <Compile Include="Views\Components\QuickActionsPanel.xaml.cs" />
+    <Compile Include="Views\Components\NotificationPanel.xaml.cs" />
+    <Compile Include="Views\Components\DashboardSummaryPanel.xaml.cs" />
+    <Compile Include="Views\Components\FinancialGoalWidget.xaml.cs" />
+    <Compile Include="Views\Components\ToastNotification.xaml.cs" />
+    <!-- Domain models and interfaces added for incremental build -->
+    <Compile Include="FinanzasPersonal.Models\Transaction.cs" />
+    <Compile Include="FinanzasPersonal.Models\InvalidAmountException.cs" />
+    <Compile Include="FinanzasPersonal.Models\ContextFile.cs" />
+    <Compile Include="FinanzasPersonal.Models\FinancialSummary.cs" />
+    <Compile Include="Models\Category.cs" />
+    <Compile Include="Services\ITransactionService.cs" />
+    <Compile Include="FinanzasPersonal.Interfaces\IFinancialDataService.cs" />
+    <Compile Include="FinanzasPersonal.Interfaces\IAnalyticsService.cs" />
+    <Compile Include="Services\IExcelImporter.cs" />
+    <Compile Include="Services\IDuplicateDetectionService.cs" />
+    <Compile Include="Services\IFinancialEngine.cs" />
+    <Compile Include="Core\Interfaces\IBackupService.cs" />
+    <Compile Include="Core\Interfaces\IMonitoringService.cs" />
+    <Compile Include="Core\Infrastructure\ServiceProvider.cs" />
+    <Compile Include="Converters\AppConverters.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ApplicationDefinition Include="App.xaml" />
+    <Page Include="MainWindow.xaml" />
+    <Page Include="Views\Dialogs\AddTransactionDialog.xaml" />
+    <Page Include="Themes\Brushes.xaml" />
+    <Page Include="Themes\Styles.xaml" />
+    <!-- Interface Component Pages -->
+    <Page Include="Views\Components\BreadcrumbNavigation.xaml" />
+    <Page Include="Views\Components\TopActionBar.xaml" />
+    <Page Include="Views\Components\ModuleStatusIndicator.xaml" />
+    <Page Include="Views\Components\EmptyStatePlaceholder.xaml" />
+    <Page Include="Views\Components\EducationalTooltip.xaml" />
+    <Page Include="Views\Components\QuickActionsPanel.xaml" />
+    <Page Include="Views\Components\NotificationPanel.xaml" />
+    <Page Include="Views\Components\DashboardSummaryPanel.xaml" />
+    <Page Include="Views\Components\FinancialGoalWidget.xaml" />
+    <Page Include="Views\Components\ToastNotification.xaml" />
   </ItemGroup>
 
 </Project>

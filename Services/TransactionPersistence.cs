@@ -17,6 +17,8 @@ namespace FinanzasPersonal.Services
 
         private static readonly string TransactionsFile = Path.Combine(DataFolder, "transactions.json");
 
+        public static IDashboardCache? Cache { get; set; }
+
         static TransactionPersistence()
         {
             Directory.CreateDirectory(DataFolder);
@@ -27,6 +29,8 @@ namespace FinanzasPersonal.Services
             var options = new JsonSerializerOptions { WriteIndented = true };
             var json = JsonSerializer.Serialize(transactions, options);
             await File.WriteAllTextAsync(TransactionsFile, json);
+
+            Cache?.InvalidateOnTransactionChange();
         }
 
         public static async Task<List<Transaction>> LoadTransactionsAsync()

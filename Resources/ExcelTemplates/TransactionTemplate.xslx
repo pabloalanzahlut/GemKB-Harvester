@@ -1,0 +1,258 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xsl:stylesheet version="1.0" xmlns:xsl="http://www.w3.org/1999/XSL/Transform"
+    xmlns:o="urn:schemas-microsoft-com:office:office"
+    xmlns:x="urn:schemas-microsoft-com:office:excel"
+    xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+  
+  <xsl:template match="/">
+    <xsl:processing-instruction name="mso-application">
+      <xsl:text>progid="Excel.Sheet"</xsl:text>
+    </xsl:processing-instruction>
+    <Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet"
+              xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">
+      <Styles>
+        <Style ss:ID="Header">
+          <Font ss:Bold="1" ss:Size="12" ss:Color="#FFFFFF"/>
+          <Interior ss:Color="#6366f1" ss:Pattern="Solid"/>
+          <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+        </Style>
+        <Style ss:ID="Title">
+          <Font ss:Bold="1" ss:Size="18" ss:Color="#1a1d2e"/>
+          <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+        </Style>
+        <Style ss:ID="Subtitle">
+          <Font ss:Size="11" ss:Color="#8b8ea8"/>
+          <Alignment ss:Horizontal="Center" ss:Vertical="Center"/>
+        </Style>
+        <Style ss:ID="Currency">
+          <NumberFormat ss:Format="$#,##0.00"/>
+          <Alignment ss:Horizontal="Right"/>
+        </Style>
+        <Style ss:ID="Date">
+          <NumberFormat ss:Format="yyyy-mm-dd"/>
+        </Style>
+        <Style ss:ID="Normal">
+          <Alignment ss:Vertical="Center"/>
+        </Style>
+        <Style ss:ID="TotalRow">
+          <Font ss:Bold="1" ss:Size="12"/>
+          <Interior ss:Color="#f3f4f6" ss:Pattern="Solid"/>
+        </Style>
+        <Style ss:ID="Income">
+          <Font ss:Color="#10b981"/>
+          <NumberFormat ss:Format="$#,##0.00"/>
+        </Style>
+        <Style ss:ID="Expense">
+          <Font ss:Color="#ef4444"/>
+          <NumberFormat ss:Format="$#,##0.00"/>
+        </Style>
+        <Style ss:ID="Category">
+          <Interior ss:Color="#e5e7eb" ss:Pattern="Solid"/>
+        </Style>
+      </Styles>
+      
+      <Worksheet ss:Name="Transacciones">
+        <Table>
+          <Column ss:Width="100" ss:Index="1"/>
+          <Column ss:Width="250" ss:Index="2"/>
+          <Column ss:Width="120" ss:Index="3"/>
+          <Column ss:Width="120" ss:Index="4"/>
+          <Column ss:Width="80" ss:Index="5"/>
+          <Column ss:Width="300" ss:Index="6"/>
+          
+          <Row ss:Height="30">
+            <Cell ss:MergeAcross="5" ss:StyleID="Title">
+              <Data ss:Type="String">Plantilla de Transacciones Financieras</Data>
+            </Cell>
+          </Row>
+          <Row ss:Height="20">
+            <Cell ss:MergeAcross="5" ss:StyleID="Subtitle">
+              <Data ss:Type="String">GemKB Harvester / FinanzPersonal</Data>
+            </Cell>
+          </Row>
+          <Row ss:Height="15"><Cell ss:Index="1"/></Row>
+          
+          <Row ss:StyleID="Header">
+            <Cell><Data ss:Type="String">Fecha</Data></Cell>
+            <Cell><Data ss:Type="String">Descripción</Data></Cell>
+            <Cell><Data ss:Type="String">Categoría</Data></Cell>
+            <Cell><Data ss:Type="String">Monto</Data></Cell>
+            <Cell><Data ss:Type="String">Tipo</Data></Cell>
+            <Cell><Data ss:Type="String">Notas</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Date"><Data ss:Type="String">2024-01-15</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Salario mensual</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Ingresos</Data></Cell>
+            <Cell ss:StyleID="Income"><Data ss:Type="Number">5000.00</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Ingreso</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Salary January 2024</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Date"><Data ss:Type="String">2024-01-16</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Supermercado</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Alimentación</Data></Cell>
+            <Cell ss:StyleID="Expense"><Data ss:Type="Number">150.50</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Gasto</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Weekly groceries</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Date"><Data ss:Type="String">2024-01-17</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Netflix</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Entretenimiento</Data></Cell>
+            <Cell ss:StyleID="Expense"><Data ss:Type="Number">15.99</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Gasto</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Monthly subscription</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Date"><Data ss:Type="String">2024-01-18</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Gasolina</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Transporte</Data></Cell>
+            <Cell ss:StyleID="Expense"><Data ss:Type="Number">45.00</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Gasto</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Full tank</Data></Cell>
+          </Row>
+          
+          <Row ss:Height="15"><Cell ss:Index="1"/></Row>
+          
+          <Row ss:StyleID="TotalRow">
+            <Cell ss:MergeAcross="2"><Data ss:Type="String">Totales:</Data></Cell>
+            <Cell ss:Index="4"/>
+            <Cell ss:Index="5"/>
+            <Cell ss:Index="6"/>
+          </Row>
+        </Table>
+      </Worksheet>
+      
+      <Worksheet ss:Name="Instrucciones">
+        <Table>
+          <Column ss:Width="150"/>
+          <Column ss:Width="500"/>
+          
+          <Row ss:Height="30">
+            <Cell ss:MergeAcross="1" ss:StyleID="Title">
+              <Data ss:Type="String">Instrucciones de Uso</Data>
+            </Cell>
+          </Row>
+          <Row ss:Height="20"><Cell ss:Index="1"/></Row>
+          
+          <Row>
+            <Cell ss:StyleID="Category"><Data ss:Type="String">Campo</Data></Cell>
+            <Cell ss:StyleID="Category"><Data ss:Type="String">Descripción</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Fecha</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Fecha de la transacción en formato AAAA-MM-DD</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Descripción</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Concepto de la transacción</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Categoría</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Clasificación: Ingresos, Alimentación, Transporte, Servicios, Entretenimiento, Salud, Educación, Otros</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Monto</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Cantidad en números decimales (use punto como separador)</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Tipo</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">"Ingreso" para entradas de dinero, "Gasto" para salidas</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Notas</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Información adicional opcional</Data></Cell>
+          </Row>
+          
+          <Row ss:Height="20"><Cell ss:Index="1"/></Row>
+          
+          <Row>
+            <Cell ss:MergeAcross="1" ss:StyleID="Subtitle">
+              <Data ss:Type="String">Esta plantilla se puede importar directamente en FinanzPersonal desde el módulo de Importación de Transacciones.</Data>
+            </Cell>
+          </Row>
+        </Table>
+      </Worksheet>
+      
+      <Worksheet ss:Name="Categorías">
+        <Table>
+          <Column ss:Width="200"/>
+          <Column ss:Width="150"/>
+          <Column ss:Width="300"/>
+          
+          <Row ss:Height="30">
+            <Cell ss:MergeAcross="2" ss:StyleID="Title">
+              <Data ss:Type="String">Categorías Predefinidas</Data>
+            </Cell>
+          </Row>
+          <Row ss:Height="20"><Cell ss:Index="1"/></Row>
+          
+          <Row ss:StyleID="Header">
+            <Cell><Data ss:Type="String">Categoría</Data></Cell>
+            <Cell><Data ss:Type="String">Tipo</Data></Cell>
+            <Cell><Data ss:Type="String">Ejemplos</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Ingresos</Data></Cell>
+            <Cell ss:StyleID="Income"><Data ss:Type="String">Ingreso</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Salario, Bonos, Inversiones, Freelance</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Alimentación</Data></Cell>
+            <Cell ss:StyleID="Expense"><Data ss:Type="String">Gasto</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Supermercado, Restaurantes, Cafeterías</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Transporte</Data></Cell>
+            <Cell ss:StyleID="Expense"><Data ss:Type="String">Gasto</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Gasolina, Taxi, Metro, Mantenimiento</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Servicios</Data></Cell>
+            <Cell ss:StyleID="Expense"><Data ss:Type="String">Gasto</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Luz, Agua, Internet, Teléfono</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Entretenimiento</Data></Cell>
+            <Cell ss:StyleID="Expense"><Data ss:Type="String">Gasto</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Cine, Streaming, Videojuegos, Eventos</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Salud</Data></Cell>
+            <Cell ss:StyleID="Expense"><Data ss:Type="String">Gasto</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Farmacia, Médico, Gimnasio</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Educación</Data></Cell>
+            <Cell ss:StyleID="Expense"><Data ss:Type="String">Gasto</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Cursos, Libros, Materiales</Data></Cell>
+          </Row>
+          
+          <Row>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Otros</Data></Cell>
+            <Cell ss:StyleID="Expense"><Data ss:Type="String">Gasto</Data></Cell>
+            <Cell ss:StyleID="Normal"><Data ss:Type="String">Gastos varios</Data></Cell>
+          </Row>
+        </Table>
+      </Worksheet>
+    </Workbook>
+  </xsl:template>
+</xsl:stylesheet>

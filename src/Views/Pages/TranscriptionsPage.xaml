@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Class="KdpMasterSuite.Views.Pages.TranscriptionsPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:local="using:KdpMasterSuite.Views.Pages"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    mc:Ignorable="d">
+
+    <Grid Padding="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0"
+                   Text="Procesamiento de Transcripciones"
+                   Style="{StaticResource TitleTextBlockStyle}"
+                   Margin="0,0,0,8"/>
+
+        <TextBlock Grid.Row="1"
+                   Text="Arrastra archivos de transcripción o ingresa texto para procesar"
+                   Style="{StaticResource BodyTextBlockStyle}"
+                   Opacity="0.8"
+                   Margin="0,0,0,16"/>
+
+        <ScrollViewer Grid.Row="2">
+            <StackPanel Spacing="16">
+                <!-- Drop Zone -->
+                <Border BorderBrush="{ThemeResource SystemAccentColor}"
+                        BorderThickness="2"
+                        CornerRadius="8"
+                        Padding="32"
+                        Background="{ThemeResource CardBackgroundFillColorDefaultBrush}">
+                    <StackPanel HorizontalAlignment="Center">
+                        <FontIcon Glyph="&#xE8B5;" 
+                                 FontSize="48"
+                                 Foreground="{ThemeResource SystemAccentColor}"/>
+                        <TextBlock Text="Arrastra archivos aquí (.txt, .vtt, .srt)"
+                                  Margin="0,12,0,0"
+                                  TextAlignment="Center"/>
+                        <TextBlock Text="o haz clic para seleccionar archivos"
+                                  Opacity="0.6"
+                                  FontSize="12"
+                                  TextAlignment="Center"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Manual Input -->
+                <TextBox x:Name="TranscriptTextBox"
+                        Header="O ingresa texto manualmente:"
+                        AcceptsReturn="True"
+                        TextWrapping="Wrap"
+                        MinHeight="120"
+                        PlaceholderText="Pega aquí el contenido de la transcripción..."/>
+
+                <!-- Video ID Input -->
+                <NumberBox x:Name="VideoIdBox"
+                          Header="ID del Video:"
+                          Value="1"
+                          Minimum="1"
+                          SpinButtonPlacementMode="Inline"/>
+
+                <!-- Processing Mode -->
+                <ComboBox x:Name="ModeComboBox"
+                         Header="Modo de procesamiento:"
+                         SelectedIndex="0">
+                    <ComboBoxItem Content="LITE (rápido, 1 módulo)"/>
+                    <ComboBoxItem Content="FULL (completo, múltiples módulos)"/>
+                </ComboBox>
+
+                <!-- Process Button -->
+                <Button x:Name="ProcessButton"
+                       Content="Procesar Transcripción"
+                       Click="ProcessButton_Click"
+                       Style="{StaticResource AccentButtonStyle}"
+                       HorizontalAlignment="Stretch"/>
+
+                <!-- Status -->
+                <TextBlock x:Name="StatusTextBlock"
+                          Text=""
+                          TextWrapping="Wrap"
+                          Visibility="Collapsed"/>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</Page>
